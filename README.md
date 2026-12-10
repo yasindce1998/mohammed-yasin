@@ -77,9 +77,11 @@ The runtime stays dependency-free; Playwright is a dev-only dependency.
 ```bash
 npm install
 npx playwright install chromium
-npm test                    # build + static checks + browser smoke suite
+npm test                    # build + static checks + smoke + behaviour suites
 npm run test:static         # fast Node checks for generated HTML/SEO/SW
 npm run test:e2e            # Playwright: vortex boot, panels, deep links, a11y, no-JS, mobile
+npm run test:behaviour      # Playwright: hover, drag, snap, scroll lock, flight, count-up, keys
+BROWSER=firefox npm run test:e2e   # either suite also runs on Firefox (WebKit needs system libs)
 ```
 
 CI ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs the same suite and fails if `public/` generated files are stale.

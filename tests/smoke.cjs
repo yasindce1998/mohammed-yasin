@@ -93,7 +93,7 @@ function assertEqual(actual, expected, message) {
 async function main() {
     const config = await loadConfig();
     const { chromium } = loadPlaywright();
-    const executablePath = findLocalChromium();
+    const executablePath = process.env.BROWSER === 'firefox' ? undefined : findLocalChromium();
     const server = spawn(process.execPath, ['server.js'], {
         cwd: ROOT,
         env: { ...process.env, PORT: String(PORT), HOST, ROOT: PUBLIC },
@@ -135,7 +135,8 @@ async function main() {
             assert(response.headers.get('cache-control').includes('no-cache'), 'html cache policy');
         });
 
-        const browser = await chromium.launch({
+        const engine = process.env.BROWSER === 'firefox' ? loadPlaywright().firefox : chromium;
+        const browser = await engine.launch(engine === chromium ? {
             executablePath,
             args: [
                 '--no-sandbox',
@@ -143,7 +144,7 @@ async function main() {
                 '--enable-unsafe-swiftshader',
                 '--disable-gpu-sandbox'
             ]
-        });
+        } : { headless: true });
         const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
         const page = await context.newPage();
         const consoleProblems = [];

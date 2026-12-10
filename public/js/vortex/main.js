@@ -296,6 +296,9 @@ async function boot() {
     });
     document.getElementById('index-close').addEventListener('click', () => els.indexDlg.close());
     els.indexDlg.addEventListener('close', () => { state.indexOpen = false; });
+    // The dialog fills the viewport, so ::backdrop is never the click target;
+    // a click on the dialog itself (outside the list column) is a light-dismiss.
+    els.indexDlg.addEventListener('click', (event) => { if (event.target === els.indexDlg) els.indexDlg.close(); });
 
     // ---------- contact ----------
     const contact = document.getElementById('contact');
