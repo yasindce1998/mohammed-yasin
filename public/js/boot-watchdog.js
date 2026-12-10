@@ -45,7 +45,7 @@
     // A failed module request fires an error event on the script element.
     window.addEventListener('error', function (event) {
         var target = event.target;
-        if (target && target.tagName === 'SCRIPT' && /\/js\/main\.js(?:\?|$)/.test(target.src || '')) {
+        if (target && target.tagName === 'SCRIPT' && /\/js\/vortex\/main\.js(?:\?|$)/.test(target.src || '')) {
             fail('module load error');
         }
     }, true);

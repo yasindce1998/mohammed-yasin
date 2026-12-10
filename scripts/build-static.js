@@ -79,7 +79,7 @@ function shell({ title, description, canonical, body, ogImage = `${SITE_URL}/ass
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#050508">
+    <meta name="theme-color" content="#0d0809">
     <meta name="color-scheme" content="dark">
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttr(description)}">
@@ -330,7 +330,7 @@ function notFoundPage({ owner, site }) {
 }
 
 // Static list injected into index.html so the no-JS and fallback experiences
-// are generated from the same config as the interactive ribbon.
+// are generated from the same config as the interactive vortex.
 function projectListMarkup(projects, { heading = 'Selected work' } = {}) {
     return `<div class="fallback-projects">
     <h2>${escapeHtml(heading)}</h2>
@@ -347,7 +347,7 @@ function injectIndex({ projects, about, owner }) {
     const noJs = `<noscript>
     <style>
         html, body { overflow: auto !important; height: auto !important; }
-        #enter, .top, #content, .bottom-bar, .frame, #cursor, #gl { display: none !important; }
+        #vx, .vx, .skip-link { display: none !important; }
         .nojs-page { display: block; position: relative; max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
     </style>
     <div class="nojs-page">
@@ -357,7 +357,7 @@ function injectIndex({ projects, about, owner }) {
         <p>${escapeHtml(about.summary)}</p>
         ${projectListMarkup(projects, { heading: 'Selected work' })}
         <p><a href="/resume/">Résumé</a> · <a href="mailto:${escapeAttr(owner.email)}">Email</a> · <a href="${escapeAttr(owner.github)}">GitHub</a> · <a href="${escapeAttr(owner.linkedin)}">LinkedIn</a></p>
-        <p class="muted">The interactive WebGL ribbon needs JavaScript. Every project above has a crawlable page.</p>
+        <p class="muted">The interactive WebGL vortex needs JavaScript. Every project above has a crawlable page.</p>
     </div>
 </noscript>`;
 

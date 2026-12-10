@@ -156,11 +156,14 @@ async function main() {
         page.on('pageerror', (error) => pageErrors.push(error.message));
 
         console.log('\nInteractive experience');
+        const BASE_TITLE = 'Mohammed Yasin — Security Engineer & Digital Architect';
+        const TOTAL = config.PROJECTS.length;
+        const waitOpts = { timeout: 30000 };
         await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
-        await check('pre-JS splash title is present', async () => {
-            const title = page.locator('#enter-title');
-            assertEqual((await title.textContent()).trim(), 'MOHAMMED YASIN', 'title text');
-            assert(await title.isVisible(), 'title is visible before the canvas takes over');
+        await check('pre-JS brand heading is present and visible', async () => {
+            const brand = page.locator('h1.brand');
+            assert((await brand.textContent()).includes('Mohammed Yasin'), 'brand text');
+            assert(await brand.isVisible(), 'brand is visible');
         });
 
         await page.waitForFunction(() => {
@@ -170,93 +173,129 @@ async function main() {
                 root.classList.contains('boot-timeout');
         }, null, { timeout: 60000 });
 
-        await check('WebGL boot completes and unlocks the enter actions', async () => {
-            const state = await page.evaluate(() => window.__portfolioBoot);
-            assertEqual(state, 'ready', 'boot state');
-            assert(await page.locator('#enter-silent').isEnabled(), 'silent enter enabled');
-            assert(await page.locator('#enter-sound').isEnabled(), 'sound enter enabled');
-            const label = await page.locator('#enter-progress-label').textContent();
-            assert(label.includes('SYSTEMS ONLINE'), 'boot label');
+        await check('WebGL boot completes with the vortex stage mounted', async () => {
+            assertEqual(await page.evaluate(() => window.__portfolioBoot), 'ready', 'boot state');
+            assert(!(await page.evaluate(() => document.documentElement.classList.contains('no-webgl'))), 'no-webgl class');
+            assert(await page.locator('#stage').isVisible(), 'canvas visible');
+            assert(await page.locator('.bar').isVisible(), 'header bar visible');
+            assertEqual(await page.evaluate(() => typeof window.__vortex.goTo), 'function', '__vortex hook');
+            assertEqual(await page.evaluate(() => getComputedStyle(document.getElementById('vx')).getPropertyValue('--n').trim()), String(TOTAL), '--n project count');
         });
 
-        await check('enter action reveals the ribbon UI and moves focus', async () => {
-            await page.locator('#enter-silent').click();
-            await page.waitForFunction(() => document.documentElement.classList.contains('entered'));
-            assert(await page.locator('#gl').isVisible(), 'canvas visible');
-            assert(await page.locator('.bottom-bar').isVisible(), 'bottom bar visible');
-            const activeId = await page.evaluate(() => document.activeElement && document.activeElement.id);
-            assertEqual(activeId, 'content', 'focus moved to main content');
+        await check('caption shows project 01 with a counter and a title', async () => {
+            await page.waitForFunction(() => document.getElementById('cap-title').textContent.trim().length > 0);
+            const counter = await page.evaluate(() => ({
+                tens: document.querySelector('#roll-tens .roll-strip').style.getPropertyValue('--d'),
+                ones: document.querySelector('#roll-ones .roll-strip').style.getPropertyValue('--d'),
+                total: document.getElementById('counter-total').textContent.trim()
+            }));
+            assertEqual(counter.tens, '0', 'tens digit');
+            assertEqual(counter.ones, '1', 'ones digit');
+            assertEqual(counter.total, `/ ${String(TOTAL).padStart(2, '0')}`, 'total');
+            assert((await page.locator('#cap-brand').textContent()).trim() === config.PROJECTS[0].title, 'brand is first project');
+            assert(await page.locator('#cap-title').isVisible(), 'caption title visible');
+            assert(await page.locator('#cap-open').isVisible(), 'open button visible');
+            assertEqual(await page.locator('#meter .tick').count(), TOTAL, 'meter ticks');
         });
 
-        await check('project metadata and counter are populated', async () => {
-            await page.waitForTimeout(250);
-            const title = await page.locator('#project-title').getAttribute('aria-label');
-            assert(title && title.length > 0, 'project title');
-            const counter = (await page.locator('#project-counter').textContent()).trim();
-            assert(/\[\s*01\s*\/\s*07\s*\]/.test(counter), `counter: ${counter}`);
-        });
-
-        await check('case study modal opens with full-page and source links', async () => {
-            const current = await page.evaluate(() => {
-                const el = document.getElementById('project-title');
-                return el ? (el.getAttribute('aria-label') || el.textContent) : '';
-            });
-            await page.locator('#btn-view-project').click();
-            await page.waitForFunction(() => document.getElementById('case-study-modal').classList.contains('active'));
-            const modalTitle = (await page.locator('#modal-title').textContent()).trim();
-            assertEqual(modalTitle, current, 'modal title');
-            const fullPage = await page.locator('#modal-fullpage').getAttribute('href');
-            assert(/^\/work\/[a-z0-9-]+\/$/.test(fullPage), `full page link: ${fullPage}`);
-            const source = await page.locator('#modal-launch').getAttribute('href');
-            assert(source.startsWith('https://github.com/'), 'source link');
-            assert((await page.title()).includes('Mohammed Yasin'), 'document title updated');
-            assert((await page.evaluate(() => location.hash)).startsWith('#/'), 'hash deep link');
-        });
-
-        await check('Escape closes the modal and restores focus/title', async () => {
-            const original = 'Mohammed Yasin — Security Engineer & Digital Architect';
-            await page.keyboard.press('Escape');
-            await page.waitForFunction(() => !document.getElementById('case-study-modal').classList.contains('active'));
-            assertEqual(await page.title(), original, 'document title restored');
-            const inertCount = await page.evaluate(() => document.querySelectorAll('[inert]').length);
-            assertEqual(inertCount, 0, 'background inert cleared');
-        });
-
-        await check('category filter updates the visible ribbon set', async () => {
-            await page.locator('.tab-btn[data-filter="DEFENSE"]').click();
-            await page.waitForTimeout(150);
-            const filtered = await page.locator('.pag-dot.filtered-out').count();
-            assertEqual(filtered, 5, 'defense filter hides five projects');
-            assert(await page.locator('.tab-btn[data-filter="DEFENSE"]').evaluate(el => el.classList.contains('active')), 'active tab');
-            await page.locator('.tab-btn[data-filter="ALL"]').click();
-            await page.waitForTimeout(150);
-            assertEqual(await page.locator('.pag-dot.filtered-out').count(), 0, 'ALL restores dots');
-        });
-
-        await check('keyboard navigation changes the focused project', async () => {
+        await check('keyboard ArrowRight moves to the next project', async () => {
             const before = await page.locator('#sr-status').textContent();
             await page.keyboard.press('ArrowRight');
-            // The announcement fires when the ribbon spring crosses into the
-            // next slot. SwiftShader in CI is slow enough that a fixed sleep is
-            // flaky, so wait for the state change instead of guessing a frame
-            // budget.
             await page.waitForFunction(
-                (previous) => {
-                    const status = document.getElementById('sr-status');
-                    return !!status && status.textContent !== previous;
-                },
+                (previous) => document.getElementById('sr-status').textContent !== previous,
                 before,
-                { timeout: 15000 }
+                waitOpts
             );
             const after = await page.locator('#sr-status').textContent();
-            assert(before !== after, 'status announced a different project');
+            assert(after.startsWith(`2 of ${TOTAL}`), `status: ${after}`);
+            assertEqual((await page.locator('#cap-brand').textContent()).trim(), config.PROJECTS[1].title, 'caption brand');
         });
 
-        await check('mobile layout has no horizontal overflow', async () => {
-            await page.setViewportSize({ width: 360, height: 740 });
-            await page.waitForTimeout(250);
-            const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-            assert(overflow <= 1, `horizontal overflow: ${overflow}px`);
+        await check('clicking a meter tick goes to that project', async () => {
+            const target = 3;
+            await page.locator('#meter .tick').nth(target).click();
+            await page.waitForFunction((i) => window.__vortex.state.active === i, target, waitOpts);
+            assertEqual((await page.locator('#cap-brand').textContent()).trim(), config.PROJECTS[target].title, 'caption brand');
+            assertEqual(await page.locator('#meter .tick').nth(target).getAttribute('aria-current'), 'true', 'tick aria-current');
+        });
+
+        await check('case study dialog opens with full-page and source links', async () => {
+            const current = (await page.locator('#cap-brand').textContent()).trim();
+            await page.locator('#cap-open').click();
+            await page.waitForFunction(() => window.__vortex.state.caseOpen && document.getElementById('case').open, null, waitOpts);
+            assertEqual((await page.locator('#case-title').textContent()).trim(), current, 'case title');
+            const fullPage = await page.locator('#case-full').getAttribute('href');
+            assert(/^\/work\/[a-z0-9-]+\/$/.test(fullPage), `full page link: ${fullPage}`);
+            const source = await page.locator('#case-source').getAttribute('href');
+            assert(source.startsWith('https://github.com/'), `source link: ${source}`);
+            assertEqual(await page.title(), `${current} — Mohammed Yasin`, 'document title updated');
+            assert(await page.locator('#case-stats dd').count() > 0, 'stats rendered');
+        });
+
+        await check('Escape closes the case study and restores title and focus', async () => {
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(
+                () => !window.__vortex.state.caseOpen && !document.getElementById('case').open,
+                null,
+                waitOpts
+            );
+            assertEqual(await page.title(), BASE_TITLE, 'document title restored');
+            assertEqual(await page.evaluate(() => document.activeElement && document.activeElement.id), 'cap-open', 'focus returned to the opener');
+        });
+
+        await check('index dialog lists every project and navigates', async () => {
+            await page.locator('#btn-index').click();
+            await page.waitForFunction(() => document.getElementById('index').open);
+            assertEqual(await page.locator('#index-list .index-item').count(), TOTAL, 'index items');
+            const target = 5;
+            await page.locator('#index-list .index-item').nth(target).click();
+            await page.waitForFunction(() => !document.getElementById('index').open);
+            await page.waitForFunction((i) => window.__vortex.state.active === i, target, waitOpts);
+            assertEqual((await page.locator('#cap-brand').textContent()).trim(), config.PROJECTS[target].title, 'caption brand');
+        });
+
+        await check('Escape closes the index dialog', async () => {
+            await page.locator('#btn-index').click();
+            await page.waitForFunction(() => document.getElementById('index').open);
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => !document.getElementById('index').open);
+            await page.locator('#btn-index').click();
+            await page.locator('#index-close').click();
+            await page.waitForFunction(() => !document.getElementById('index').open);
+        });
+
+        await check('contact popover opens with a mailto link', async () => {
+            await page.locator('#btn-contact').click();
+            await page.waitForSelector('#contact:popover-open');
+            const href = await page.locator('#contact-mail').getAttribute('href');
+            assert(/^mailto:[^@\s]+@[^@\s]+$/.test(href), `mailto: ${href}`);
+            await page.keyboard.press('Escape');
+            await page.waitForFunction(() => !document.querySelector('#contact:popover-open'));
+        });
+
+        await check('theme toggle flips data-theme and persists the choice', async () => {
+            const initial = await page.evaluate(() => document.documentElement.dataset.theme);
+            assertEqual(initial, 'dark', 'default theme');
+            await page.locator('#btn-theme').click();
+            assertEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'theme after toggle');
+            assertEqual(await page.evaluate(() => localStorage.getItem('rw-theme')), 'light', 'stored theme');
+            assertEqual(await page.locator('#btn-theme').getAttribute('aria-pressed'), 'true', 'aria-pressed');
+            await page.reload({ waitUntil: 'domcontentloaded' });
+            assertEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'theme restored after reload');
+            await page.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await page.locator('#btn-theme').click();
+            assertEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme toggled back');
+            assertEqual(await page.evaluate(() => localStorage.getItem('rw-theme')), 'dark', 'stored dark theme');
+        });
+
+        await check('no horizontal overflow at desktop, tablet, and phone sizes', async () => {
+            for (const [width, height] of [[1440, 900], [768, 1024], [390, 844], [360, 740]]) {
+                await page.setViewportSize({ width, height });
+                await page.waitForTimeout(250);
+                const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+                assert(overflow <= 1, `horizontal overflow at ${width}x${height}: ${overflow}px`);
+                assert(await page.locator('#cap-title').isVisible(), `caption visible at ${width}x${height}`);
+            }
         });
 
         await check('no console errors or page exceptions', async () => {
@@ -273,26 +312,51 @@ async function main() {
             assertEqual(count, 0, 'registration count');
         });
 
-        await check('deep link opens the matching case study after entry', async () => {
+        await check('deep link opens the matching case study', async () => {
             const deep = await context.newPage();
             await deep.goto(`${BASE}/#/neurontrace`, { waitUntil: 'domcontentloaded' });
             await deep.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
-            await deep.locator('#enter-silent').click();
-            await deep.waitForFunction(() => document.getElementById('case-study-modal').classList.contains('active'), null, { timeout: 15000 });
-            assertEqual((await deep.locator('#modal-title').textContent()).trim(), 'NeuronTrace', 'deep-linked project');
+            await deep.waitForFunction(() => window.__vortex.state.caseOpen && document.getElementById('case').open, null, waitOpts);
+            assertEqual((await deep.locator('#case-title').textContent()).trim(), 'NeuronTrace', 'deep-linked project');
+            assertEqual(await deep.title(), 'NeuronTrace — Mohammed Yasin', 'document title');
+            assertEqual(await deep.locator('#case-full').getAttribute('href'), '/work/neurontrace/', 'full case link');
             await deep.close();
         });
 
-        await check('reduced motion enters without waiting for the cinematic intro', async () => {
+        await check('reduced motion still boots and shows the caption', async () => {
             const reduced = await context.newPage();
             await reduced.emulateMedia({ reducedMotion: 'reduce' });
             await reduced.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
             await reduced.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
-            await reduced.locator('#enter-silent').click();
-            await reduced.waitForFunction(() => document.documentElement.classList.contains('entered'));
-            await reduced.waitForTimeout(100);
-            assert(await reduced.locator('#project-title').isVisible(), 'project title visible');
+            await reduced.waitForFunction(() => document.getElementById('cap-title').textContent.trim().length > 0);
+            assert(await reduced.locator('#cap-title').isVisible(), 'caption title visible');
+            assert(await reduced.evaluate(() => window.__vortex.state.reduced), 'reduced flag set');
+            await reduced.keyboard.press('ArrowRight');
+            await reduced.waitForFunction(() => window.__vortex.state.active === 1, null, waitOpts);
             await reduced.close();
+        });
+
+        await check('without WebGL the page falls back to linked project cards', async () => {
+            const bare = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+            await bare.addInitScript(() => {
+                const original = HTMLCanvasElement.prototype.getContext;
+                HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+                    if (type === 'webgl' || type === 'webgl2' || type === 'experimental-webgl') return null;
+                    return original.call(this, type, ...rest);
+                };
+            });
+            const nogl = await bare.newPage();
+            await nogl.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+            await nogl.waitForSelector('html.no-webgl', { timeout: 30000 });
+            await nogl.waitForSelector('.fb-row a');
+            assertEqual(await nogl.locator('.fb-row a').count(), TOTAL, 'fallback cards');
+            assertEqual(await nogl.locator('.fallback-projects li').count(), TOTAL, 'fallback list');
+            assert(await nogl.locator('#fallback').isVisible(), 'fallback visible');
+            const hrefs = await nogl.locator('.fb-row a').evaluateAll(els => els.map(el => el.getAttribute('href')));
+            for (const project of config.PROJECTS) assert(hrefs.includes(`/work/${project.id}/`), `fallback link ${project.id}`);
+            const overflow = await nogl.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+            assert(overflow <= 1, `fallback overflow ${overflow}px`);
+            await bare.close();
         });
 
         await check('the main page exposes OG/Twitter metadata', async () => {

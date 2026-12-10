@@ -1,6 +1,5 @@
-// Mohammed Yasin — Immersive WebGL Portfolio Configuration
-// Kernel-to-cloud security engineering showcase with interactive 3D ribbon
-// physics, liquid shaders, case studies, and live parameter tuning.
+// Mohammed Yasin — portfolio content. Single source of truth for the WebGL
+// vortex hero, the generated /work/ pages, the résumé, and the static fallbacks.
 
 export const SITE = {
     url: 'https://mohammedyasin.vercel.app',
@@ -53,7 +52,11 @@ export const PROJECTS = [
         description: 'An MCP (Model Context Protocol) server that hands AI agents a full offensive-security workbench. Agents can chain reconnaissance, exploitation, and post-exploitation tools through a standardized interface — turning an LLM into an operator with a real toolkit, and giving defenders a platform to study how agentic offense actually behaves.',
         tags: ['Golang', 'MCP', 'AI Agents', 'Offensive Tooling'],
         accent: '#ff2a4d',
-        hue: 0.98,
+        color: '#D81F3F',
+        ink: '#FFF3F4',
+        layout: 'band',
+        headline: 'A real toolkit / for AI agents.',
+        stats: [{ value: '3', label: 'attack phases chained, recon to post-exploitation' }, { value: 'MCP', label: 'one standard interface for every tool' }],
         logs: ['> agent.connect(mcp://redhands)', '> tools.enumerate ... 23 loaded', '> payload.chain(recon, exploit)']
     },
     {
@@ -70,7 +73,11 @@ export const PROJECTS = [
         description: 'A dual-module eBPF framework that pairs kernel rootkit techniques with their runtime audit counterparts — every hiding primitive ships with the detection that catches it. Built to understand ring-0 offense honestly: process hiding, syscall hijacking, and tracepoint manipulation, each mirrored by a verifier-grade audit hook.',
         tags: ['Rust', 'eBPF', 'Linux Kernel', 'Runtime Auditing'],
         accent: '#9d4edd',
-        hue: 0.77,
+        color: '#7B3FC4',
+        ink: '#F6EEFF',
+        layout: 'full',
+        headline: 'Hide it. / Then catch it.',
+        stats: [{ value: '2', label: 'paired modules: rootkit and auditor' }, { value: '3', label: 'hiding primitives, each with a detector' }],
         logs: ['> bpf.load(aegis_shadow.o)', '> ring0.attach(tracepoint)', '> audit.mirror(hide_module) OK']
     },
     {
@@ -87,7 +94,11 @@ export const PROJECTS = [
         description: 'An eBPF offensive toolkit built for Kubernetes environments: in-cluster network discovery, process hiding from security agents, and container escape primitives — all running at the kernel level where most runtime defenses cannot see. Designed for red teams validating container hardening and for blue teams understanding their blind spots.',
         tags: ['Golang', 'eBPF', 'Kubernetes', 'Container Escape'],
         accent: '#ff7a1a',
-        hue: 0.08,
+        color: '#E8650F',
+        ink: '#1A0B03',
+        layout: 'side',
+        headline: 'Escape the pod, / from the kernel.',
+        stats: [{ value: '3', label: 'attack families, discovery to breakout' }, { value: 'eBPF', label: 'runs below the runtime agents' }],
         logs: ['> net.discover(pod_cidr)', '> hide.from(runtime_agent)', '> breakout.namespace escape']
     },
     {
@@ -104,7 +115,11 @@ export const PROJECTS = [
         description: 'Kernel-level behavioral containment for AI agents operating at the syscall layer. NeuronTrace profiles what an agent is supposed to do, then fences what it can do — intercepting file, network, and process syscalls through eBPF/LSM hooks so a prompt-injected or runaway agent hits a hard kernel boundary, not a hopeful sandbox.',
         tags: ['Rust', 'eBPF', 'LSM', 'AI Containment'],
         accent: '#00f2fe',
-        hue: 0.52,
+        color: '#12B8C4',
+        ink: '#021417',
+        layout: 'band',
+        headline: 'Fence the agent / at the syscall.',
+        stats: [{ value: '3', label: 'syscall classes fenced: file, network, process' }, { value: 'LSM', label: 'hooks enforce the boundary, not a sandbox' }],
         logs: ['> profile.agent(policy.yaml)', '> fence.syscalls(openat, execve)', '> contain.breach_attempt BLOCKED']
     },
     {
@@ -121,7 +136,11 @@ export const PROJECTS = [
         description: 'A firmware research platform modeling real-world bootkit threats — BlackLotus, LogoFAIL, CosmicStrand — as reproducible lab artifacts, each paired with a working detection. Barzakh (the boundary between worlds) studies the gap between firmware and OS: UEFI implants, boot-chain persistence, and the trust boundaries that fail before the kernel ever loads.',
         tags: ['Rust', 'C', 'UEFI', 'Bootkit Analysis'],
         accent: '#ffb700',
-        hue: 0.12,
+        color: '#E5A400',
+        ink: '#1A1200',
+        layout: 'full',
+        headline: 'Trust fails / before boot.',
+        stats: [{ value: '3', label: 'bootkits modeled, each with a detection' }, { value: 'UEFI', label: 'firmware-level lab artifacts' }],
         logs: ['> boot.chain(uefi → shim → grub)', '> implant.model(blacklotus)', '> detect.early_boot OK']
     },
     {
@@ -138,7 +157,11 @@ export const PROJECTS = [
         description: 'Warmor fuses two runtimes: eBPF for zero-overhead syscall monitoring in the kernel, and WebAssembly for expressing security policies as portable, sandboxed modules. Policies compile once and run anywhere — the kernel feeds events, WASM decides, and enforcement happens at the source.',
         tags: ['Golang', 'eBPF', 'WebAssembly', 'Policy Engine'],
         accent: '#00ff9d',
-        hue: 0.42,
+        color: '#14C97E',
+        ink: '#03140B',
+        layout: 'side',
+        headline: 'eBPF sees. / WASM decides.',
+        stats: [{ value: '2', label: 'runtimes fused: eBPF and WebAssembly' }, { value: 'WASM', label: 'portable, sandboxed policy modules' }],
         logs: ['> monitor.attach(syscall_trace)', '> policy.load(wasm) verified', '> verdict.deny(execve /tmp/x)']
     },
     {
@@ -155,12 +178,14 @@ export const PROJECTS = [
         description: 'An eBPF framework for telecom security research across 2G–5G: detecting rogue base stations, inter-radio downgrade attacks, and IMSI catchers from the device side. StaticZero instruments the modem interface boundary so a phone can tell when the network beneath it stops being trustworthy.',
         tags: ['Rust', 'eBPF', '5G', 'Rogue Tower Detection'],
         accent: '#3a86ff',
-        hue: 0.60,
+        color: '#2F6FE0',
+        ink: '#F0F6FF',
+        layout: 'band',
+        headline: 'Is that tower / really yours?',
+        stats: [{ value: '4', label: 'radio generations covered, 2G to 5G' }, { value: 'IMSI', label: 'catchers detected from the device side' }],
         logs: ['> radio.monitor(2G..5G)', '> downgrade.attack DETECTED', '> tower.trust(fingerprint) LOW']
     }
 ];
-
-export const CATEGORIES = ['ALL', 'OFFENSE', 'DEFENSE', 'RESEARCH'];
 
 // Experience timeline (About modal)
 export const EXPERIENCE = [
@@ -176,85 +201,3 @@ export const CLIENT_WORK = [
     { client: 'Bank of America', via: 'Infosys', note: 'Self-service cloud provisioning with compliance guardrails — OpenShift, Tekton, ArgoCD' },
     { client: 'AccuKnox SaaS + KubeArmor', via: 'AccuKnox', note: 'Runtime security enforcement & workload hardening — BPF-LSM, AppArmor' }
 ];
-
-// Alias for backwards compatibility with any systems expecting SECTIONS
-export const SECTIONS = PROJECTS.map((p, i) => ({
-    id: p.id,
-    code: `[ ${p.num} // ${p.category} ]`,
-    title: p.title,
-    body: p.subtitle,
-    project: p
-}));
-
-// Defaults for the live parameter panel (press G)
-export const PARAMS = {
-    // Momentum & Ribbon Physics
-    friction: 0.92,
-    wheelSpeed: 0.0016,
-    dragSpeed: 0.0034,
-    magneticSnap: 1,
-    snapStrength: 5.5,
-    cardRadius: 13.5,
-    cardSpacing: 3.5,
-    cardTilt: 1.3,
-    cardElevate: 0.8,
-
-    // Liquid & Shaders
-    liquidDistortion: 1.4,
-    chromaticAberration: 0.035,
-    cardRippleSpeed: 3.2,
-
-    // Lens & Post-processing
-    bloomStrength: 0.5,
-    bloomThreshold: 1.1,
-    bloomRadius: 1.0,
-    exposure: 0.95,
-    grain: 0.045,
-    vignette: 0.85,
-    flashlight: 0.45,
-
-    // Environment & Camera
-    dustIntensity: 0.75,
-    cameraSway: 0.8,
-    fov: 42,
-
-    // Pointer fluid simulation (drives post-process distortion)
-    simRes: 128,
-    dyeRes: 512,
-    splatRadius: 0.25,
-    splatForce: 3000,
-    curl: 20,
-    pressureIterations: 20,
-    pressureDecay: 0.8,
-    velocityDissipation: 0.6,
-    dyeDissipation: 1.2
-};
-
-export const SCHEMA = {
-    RibbonPhysics: {
-        friction: [0.8, 0.98, 0.005],
-        dragSpeed: [0.001, 0.01, 0.0005],
-        wheelSpeed: [0.0005, 0.005, 0.0001],
-        snapStrength: [1, 15, 0.5],
-        cardTilt: [0, 3, 0.05],
-        cardElevate: [0, 2, 0.05]
-    },
-    LiquidShaders: {
-        liquidDistortion: [0, 3, 0.05],
-        chromaticAberration: [0, 0.1, 0.002],
-        cardRippleSpeed: [1, 10, 0.1]
-    },
-    PostProcessing: {
-        bloomStrength: [0, 2, 0.02],
-        bloomThreshold: [0.5, 2.5, 0.05],
-        exposure: [0.5, 2, 0.02],
-        grain: [0, 0.2, 0.002],
-        vignette: [0, 1, 0.02],
-        flashlight: [0, 1.5, 0.02]
-    },
-    Atmosphere: {
-        dustIntensity: [0, 2, 0.02],
-        cameraSway: [0, 2, 0.02],
-        fov: [30, 65, 0.5]
-    }
-};
