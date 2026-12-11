@@ -1,12 +1,15 @@
-// Opening counter. The count climbs toward real boot milestones with a minimum
-// duration, then the two shutters part to reveal the stage.
+// Opening counter: a hatched dome of slash characters fills from the bottom while
+// the count climbs toward real boot milestones. The shutters part once the
+// vortex is drawing.
 
 const MIN_MS = 1500;
 const OPEN_DELAY_MS = 1400;
+const COLS = 40;
+const ROWS = 11;
+const HALF = 16;
 
 const loaderEl = document.getElementById('loader');
-const numEl = document.getElementById('loader-num');
-const barEl = document.getElementById('loader-bar');
+const artEl = document.getElementById('loader-art');
 const reducedQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 const start = performance.now();
@@ -16,9 +19,31 @@ let shown = 0;
 let raf = 0;
 let opened = false;
 
-function paint() {
-    numEl.textContent = String(Math.round(shown)).padStart(3, '0');
-    barEl.style.transform = `scaleX(${(shown / 100).toFixed(4)})`;
+// Deterministic per-cell noise, so the hatching doesn't shimmer between frames.
+function noise(x, y) {
+    const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return s - Math.floor(s);
+}
+
+function art(percent) {
+    const edge = (1 - percent / 100) * ROWS;
+    const cx = (COLS - 1) / 2;
+    const label = `/${String(Math.round(percent)).padStart(2, '0')}`;
+    const from = Math.round(cx - label.length / 2);
+    const lines = [];
+    for (let y = 0; y < ROWS; y++) {
+        const v = (y + 0.5) / ROWS;
+        const half = HALF * Math.sqrt(1 - Math.pow(1 - v, 2));
+        const lit = y + 0.5 >= edge;
+        let row = '';
+        for (let x = 0; x < COLS; x++) {
+            const inside = Math.abs(x - cx) <= half;
+            row += lit && inside && noise(x, y) < 0.6 + 0.4 * v ? '/' : ' ';
+        }
+        if (y === ROWS - 1) row = row.slice(0, from) + label + row.slice(from + label.length);
+        lines.push(row);
+    }
+    return lines.join('\n');
 }
 
 function frame(now) {
@@ -27,7 +52,7 @@ function frame(now) {
     const target = ready ? 100 : Math.min(99, Math.max(milestone, floor));
     shown += (target - shown) * 0.14;
     if (ready && target - shown < 0.5) shown = 100;
-    paint();
+    artEl.textContent = art(shown);
     if (ready && shown >= 100 && elapsed >= MIN_MS) return open();
     raf = requestAnimationFrame(frame);
 }
