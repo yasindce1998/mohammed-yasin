@@ -21,6 +21,7 @@ export const els = {
     follow: $('follow'),
     status: $('sr-status'),
     theme: $('btn-theme'),
+    sound: $('btn-sound'),
     indexBtn: $('btn-index'),
     caseDlg: $('case'),
     caseSlot: $('case-slot'),

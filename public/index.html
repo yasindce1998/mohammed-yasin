@@ -61,6 +61,16 @@
 <body>
     <a class="skip-link" href="/work/">Skip to the plain project list</a>
 
+    <div class="loader" id="loader" aria-hidden="true">
+        <div class="loader-half loader-top"></div>
+        <div class="loader-half loader-bottom"></div>
+        <div class="loader-core">
+            <p class="loader-label">Mohammed Yasin <span>/ Security Engineer</span></p>
+            <p class="loader-num" id="loader-num">000</p>
+            <div class="loader-track"><i class="loader-bar" id="loader-bar"></i></div>
+        </div>
+    </div>
+
     <main class="vx" id="vx">
         <div class="pin" id="pin">
             <canvas id="stage" aria-hidden="true"></canvas>
@@ -72,6 +82,9 @@
                     <button type="button" id="btn-contact" class="chip" popovertarget="contact" aria-haspopup="dialog">Contact</button>
                     <button type="button" id="btn-theme" class="chip chip-icon" aria-label="Switch to light theme" aria-pressed="false">
                         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>
+                    </button>
+                    <button type="button" id="btn-sound" class="chip chip-icon" aria-label="Turn on sound effects" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor"/><g class="sound-waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M18.8 6a8.5 8.5 0 0 1 0 12"/></g><path class="sound-cross" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
                     </button>
                 </nav>
             </header>

@@ -106,6 +106,7 @@ async function main() {
             const page = await context.newPage();
             await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await page.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             return { context, page };
         };
 
@@ -248,6 +249,7 @@ async function main() {
             const page = await context.newPage();
             await page.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
             await page.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await page.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await page.evaluate(() => window.__vortex.openCase(2));
             // Wait for the first rendered frames (shader compile is slow in software GL),
             // then measure how long the flight itself takes once frames are running.

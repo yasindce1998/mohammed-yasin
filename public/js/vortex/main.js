@@ -3,6 +3,8 @@ import { state, clamp, reducedQuery } from './state.js';
 import { els, buildMeter, buildIndex, setCaption, setMeterFill, fillCase, countUp } from './ui.js';
 import { drawCard } from './art.js';
 import { track } from '../analytics.js';
+import { sfx, initSound } from './sound.js';
+import { loader, initLoader } from './loader.js';
 
 const root = document.documentElement;
 const RUNWAY = 0.46;
@@ -55,16 +57,22 @@ async function waitForFonts() {
 }
 
 async function boot() {
+    initSound();
+    initLoader();
     if (!webglAvailable()) return showFallback('no webgl');
 
+    loader.step(10);
     await waitForFonts();
+    loader.step(30);
     const { createScene } = await import('./scene.js');
+    loader.step(70);
     let scene;
     try {
         scene = createScene(els.stage, CARDS);
     } catch (error) {
         return showFallback(error.message);
     }
+    loader.step(90);
 
     // ---------- theme ----------
     function applyTheme(theme, persist) {
@@ -81,6 +89,16 @@ async function boot() {
         }
     }
     els.theme.addEventListener('click', () => applyTheme(state.theme === 'light' ? 'dark' : 'light', true));
+
+    const paintSound = () => {
+        els.sound.setAttribute('aria-pressed', String(sfx.enabled));
+        els.sound.setAttribute('aria-label', sfx.enabled ? 'Mute sound effects' : 'Turn on sound effects');
+    };
+    paintSound();
+    els.sound.addEventListener('click', () => {
+        sfx.setEnabled(!sfx.enabled);
+        paintSound();
+    });
 
     // ---------- scroll model ----------
     const range = () => Math.max(1, els.vx.offsetHeight - els.pin.offsetHeight);
@@ -255,6 +273,7 @@ async function boot() {
             els.caseDlg.classList.add('in');
             countUp();
         });
+        sfx.play('open');
         const card = CARDS[index];
         document.title = `${card.title} — Mohammed Yasin`;
         track('project:open', { id: card.id });
@@ -265,6 +284,7 @@ async function boot() {
         if (!state.caseOpen || closing) return;
         closing = true;
         const index = state.caseIndex;
+        sfx.play('close');
         state.caseOpen = false;
         root.classList.remove('case-open');
         els.caseDlg.classList.remove('in');
@@ -349,15 +369,18 @@ async function boot() {
         setMeterFill(p);
         if (index !== state.active && !state.caseOpen) {
             state.active = index;
+            sfx.play('tick');
             setCaption(index, true);
             scene.setAccent(state.theme === 'light' ? CARDS[index].color : CARDS[index].accent);
         }
     }
     requestAnimationFrame(frame);
 
+    loader.ready();
     window.__portfolioBoot = 'ready';
     root.dataset.boot = 'ready';
     announce('portfolio:boot-ready');
+    window.addEventListener('portfolio:loader-open', () => sfx.play('intro'), { once: true });
     window.__vortex = { scene, goTo, openCase, closeCase, state };
 }
 

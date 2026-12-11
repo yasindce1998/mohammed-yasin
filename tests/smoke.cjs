@@ -184,6 +184,7 @@ async function main() {
                 root.classList.contains('no-webgl') ||
                 root.classList.contains('boot-timeout');
         }, null, { timeout: 60000 });
+        await page.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
 
         await check('WebGL boot completes with the vortex stage mounted', async () => {
             assertEqual(await page.evaluate(() => window.__portfolioBoot), 'ready', 'boot state');
@@ -295,6 +296,7 @@ async function main() {
             await page.reload({ waitUntil: 'domcontentloaded' });
             assertEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'light', 'theme restored after reload');
             await page.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await page.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await page.locator('#btn-theme').click();
             assertEqual(await page.evaluate(() => document.documentElement.dataset.theme), 'dark', 'theme toggled back');
             assertEqual(await page.evaluate(() => localStorage.getItem('rw-theme')), 'dark', 'stored dark theme');
@@ -328,6 +330,7 @@ async function main() {
             const deep = await context.newPage();
             await deep.goto(`${BASE}/#/neurontrace`, { waitUntil: 'domcontentloaded' });
             await deep.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await deep.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await deep.waitForFunction(() => window.__vortex.state.caseOpen && document.getElementById('case').open, null, waitOpts);
             assertEqual((await deep.locator('#case-title').textContent()).trim(), 'NeuronTrace', 'deep-linked project');
             assertEqual(await deep.title(), 'NeuronTrace — Mohammed Yasin', 'document title');
@@ -335,11 +338,41 @@ async function main() {
             await deep.close();
         });
 
+        await check('opening counter covers the stage until it parts, then clears', async () => {
+            const opening = await context.newPage();
+            await opening.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+            await opening.waitForFunction(() => !document.getElementById('loader').hidden, null, { timeout: 15000 });
+            const covered = await opening.evaluate(() => {
+                const r = document.getElementById('loader').getBoundingClientRect();
+                return r.width > 0 && getComputedStyle(document.getElementById('loader')).pointerEvents !== 'none';
+            });
+            assert(covered, 'loader should block input while counting');
+            await opening.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            assertEqual(await opening.evaluate(() => getComputedStyle(document.getElementById('btn-index')).pointerEvents), 'auto', 'chrome clickable after opening');
+            await opening.close();
+        });
+
+        await check('sound toggle starts off and remembers its choice', async () => {
+            const sound = await context.newPage();
+            await sound.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+            await sound.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await sound.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            assertEqual(await sound.locator('#btn-sound').getAttribute('aria-pressed'), 'false', 'sound off by default');
+            await sound.locator('#btn-sound').click();
+            assertEqual(await sound.locator('#btn-sound').getAttribute('aria-pressed'), 'true', 'sound on after click');
+            await sound.reload({ waitUntil: 'domcontentloaded' });
+            await sound.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            assertEqual(await sound.locator('#btn-sound').getAttribute('aria-pressed'), 'true', 'choice persisted');
+            await sound.locator('#btn-sound').click();
+            await sound.close();
+        });
+
         await check('reduced motion still boots and shows the caption', async () => {
             const reduced = await context.newPage();
             await reduced.emulateMedia({ reducedMotion: 'reduce' });
             await reduced.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
             await reduced.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await reduced.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await reduced.waitForFunction(() => document.getElementById('cap-title').textContent.trim().length > 0);
             assert(await reduced.locator('#cap-title').isVisible(), 'caption title visible');
             assert(await reduced.evaluate(() => window.__vortex.state.reduced), 'reduced flag set');
