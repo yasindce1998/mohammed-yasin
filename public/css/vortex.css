@@ -109,7 +109,7 @@ button { font: inherit; color: inherit; }
 /* ---------- scroll runway + pinned stage ---------- */
 
 .vx {
-    --n: 7;
+    --n: 9;
     position: relative;
     height: calc(100svh + (var(--n) - 1) * 46svh);
 }

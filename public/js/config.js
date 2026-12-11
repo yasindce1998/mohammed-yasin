@@ -184,6 +184,48 @@ export const PROJECTS = [
         headline: 'Is that tower / really yours?',
         stats: [{ value: '4', label: 'radio generations covered, 2G to 5G' }, { value: 'IMSI', label: 'catchers detected from the device side' }],
         logs: ['> radio.monitor(2G..5G)', '> downgrade.attack DETECTED', '> tower.trust(fingerprint) LOW']
+    },
+    {
+        id: 'blocktack',
+        num: '08',
+        title: 'BlockTack',
+        tagline: 'Adversary Simulation for Blockchain Systems',
+        category: 'OFFENSE',
+        focus: 'Blockchain Offense',
+        year: '2026',
+        status: 'STABLE',
+        url: 'https://github.com/yasindce1998/BlockTack',
+        subtitle: 'Recon to verified profit across contracts, nodes, p2p, oracles and economics.',
+        description: 'An adversary-simulation platform for whole blockchain systems: contracts, nodes, p2p networks, oracles, off-chain infrastructure and the economics that hold them together. Every finding is checked against real exploits: historical incidents such as Euler 2023 are replayed on mainnet forks, with the attacker\'s profit verified to the wei. Simulations run in memory and nothing is broadcast.',
+        tags: ['Solidity', 'Go', 'Rust', 'revm', 'Blockchain Security'],
+        accent: '#22d3ee',
+        color: '#0E8FA3',
+        ink: '#F0FDFF',
+        layout: 'band',
+        headline: 'Recon. Exploit. / Prove. Report.',
+        stats: [{ value: '14', label: 'exploits reproduced on forks' }, { value: '53', label: 'weakness classes across six layers' }],
+        logs: ['> campaign.run(naive-oracle-vault)', '> exploit.simulate(no broadcast)', '> profit.verified 14.99 ETH']
+    },
+    {
+        id: 'redagent',
+        num: '09',
+        title: 'RedAgent',
+        tagline: 'Autonomous Offensive-Security Agent',
+        category: 'OFFENSE',
+        focus: 'AI Agent Offense',
+        year: '2026',
+        status: 'ACTIVE DEVELOPMENT',
+        url: 'https://github.com/yasindce1998/RedAgent',
+        subtitle: 'Goal in, evidence out: an agent over MCP with scope guardrails and a hash-chained audit ledger.',
+        description: 'An autonomous offensive-security agent written in Rust. It takes a goal, plans the next step, and runs each action as a structured MCP call through RedHands, under scope rules and approval gates. Every intent, guard decision and tool result goes into a hash-chained ledger, so a finished engagement can be verified, retested and exported as SARIF, CycloneDX or ATT&CK layers.',
+        tags: ['Rust', 'MCP', 'AI Agents', 'Audit Ledger'],
+        accent: '#9b5cff',
+        color: '#6B3BD6',
+        ink: '#F6F0FF',
+        layout: 'full',
+        headline: 'Goal in. / Evidence out.',
+        stats: [{ value: '294', label: 'RedHands tools behind approval gates' }, { value: 'SHA-256', label: 'hash-chained ledger for every action' }],
+        logs: ['> agent.plan(goal: verify lab)', '> guard.check(scope) ALLOW', '> ledger.append(hash) VERIFIED']
     }
 ];
 

@@ -1,6 +1,6 @@
 # Mohammed Yasin · Vortex Portfolio
 
-Security engineer working on kernel-level offense and cloud-native defense. The homepage is a scroll-pinned three.js "vortex": seven curved project cards, one per entry of `PROJECTS`, spiral through a dark stage as you scroll, and each opens into a full case-study panel. The runtime has no bundler, no CDN, and no photo assets.
+Security engineer working on kernel-level offense and cloud-native defense. The homepage is a scroll-pinned three.js "vortex": nine curved project cards, one per entry of `PROJECTS`, spiral through a dark stage as you scroll, and each opens into a full case-study panel. The runtime has no bundler, no CDN, and no photo assets.
 
 ```bash
 npm start            # or: node server.js, ./start.sh, start.bat
