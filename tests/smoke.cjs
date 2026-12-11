@@ -381,6 +381,24 @@ async function main() {
             await reduced.close();
         });
 
+        await check('?quality override pins the render scale without resizing the canvas', async () => {
+            const pinned = await context.newPage();
+            await pinned.goto(`${BASE}/?quality=0.75`, { waitUntil: 'domcontentloaded' });
+            await pinned.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await pinned.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            await pinned.waitForTimeout(3000);
+            const read = () => pinned.evaluate(() => {
+                const canvas = document.getElementById('stage');
+                return { quality: window.__vortex.scene.quality, ratio: canvas.width / canvas.clientWidth, css: canvas.clientWidth };
+            });
+            const first = await read();
+            assertEqual(first.quality, 0.75, 'pinned quality');
+            assert(Math.abs(first.ratio - 0.75) < 0.02, `canvas backing ratio ${first.ratio.toFixed(3)} is not 0.75`);
+            await pinned.waitForTimeout(3000);
+            assertEqual((await read()).quality, 0.75, 'quality after adaptation window');
+            await pinned.close();
+        });
+
         await check('without WebGL the page falls back to linked project cards', async () => {
             const bare = await browser.newContext({ viewport: { width: 1280, height: 800 } });
             await bare.addInitScript(() => {
