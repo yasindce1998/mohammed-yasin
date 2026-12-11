@@ -1,4 +1,4 @@
-import { CARDS, COUNT, pad2 } from './data.js';
+import { CARDS, COUNT, OWNER, pad2 } from './data.js';
 import { state, clamp } from './state.js';
 
 const $ = (id) => document.getElementById(id);
@@ -12,6 +12,7 @@ export const els = {
     tens: $('roll-tens').firstElementChild,
     ones: $('roll-ones').firstElementChild,
     total: $('counter-total'),
+    tagline: $('tagline'),
     meta: $('cap-meta'),
     brand: $('cap-brand'),
     title: $('cap-title'),
@@ -28,6 +29,10 @@ export const els = {
     indexDlg: $('index'),
     indexList: $('index-list')
 };
+
+export function setTagline() {
+    els.tagline.textContent = OWNER.tagline;
+}
 
 export function buildMeter(onPick) {
     els.vx.style.setProperty('--n', COUNT);
@@ -69,19 +74,12 @@ export function buildIndex(onPick) {
     });
 }
 
-function line(text) {
-    const span = document.createElement('span');
-    span.style.display = 'block';
-    span.textContent = text;
-    return span;
-}
-
 export function setCaption(index, animate) {
     const card = CARDS[index];
     const n = index + 1;
     els.tens.style.setProperty('--d', Math.floor(n / 10));
     els.ones.style.setProperty('--d', n % 10);
-    els.meta.replaceChildren(line(`${card.category} · ${card.focus} · ${card.year}`), line(card.tags.slice(0, 4).join(' / ')));
+    els.meta.textContent = `${card.category} · ${card.focus} · ${card.year}`;
     els.brand.textContent = card.title;
     els.title.replaceChildren(...card.lines.map((t) => {
         const span = document.createElement('span');
