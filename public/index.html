@@ -3,16 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-    <meta name="theme-color" content="#050508">
-    <meta name="color-scheme" content="dark">
+    <meta name="theme-color" content="#0d0809">
+    <meta name="color-scheme" content="dark light">
     <meta name="robots" content="index,follow">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Mohammed Yasin">
     <link rel="canonical" href="https://mohammedyasin.vercel.app/">
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="apple-touch-icon" href="/assets/meta/apple-touch-icon.png">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23050508'/%3E%3Cpath d='M6 24 L16 6 L26 24' fill='none' stroke='%2300f2fe' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='2.5' fill='none' stroke='%23ff2a4d' stroke-width='2'/%3E%3C/svg%3E">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230d0809'/%3E%3Cpath d='M6 24 L16 6 L26 24' fill='none' stroke='%23ff2a4d' stroke-width='2'/%3E%3Ccircle cx='16' cy='19' r='2.5' fill='none' stroke='%23f5f3f2' stroke-width='2'/%3E%3C/svg%3E">
     <title>Mohammed Yasin — Security Engineer & Digital Architect</title>
     <meta name="description" content="Mohammed Yasin — security engineer building kernel-level offense and cloud-native defense. eBPF, Rust, Golang, Kubernetes. Interactive WebGL portfolio.">
     <meta property="og:site_name" content="Mohammed Yasin">
@@ -31,12 +31,12 @@
     <meta name="twitter:title" content="Mohammed Yasin — Security Engineer & Digital Architect">
     <meta name="twitter:description" content="Kernel-level offense, cloud-native defense. Interactive WebGL portfolio.">
     <meta name="twitter:image" content="https://mohammedyasin.vercel.app/assets/meta/og.png">
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/space-mono-700.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/style.css">
-    <link rel="stylesheet" href="/css/cinematic.css">
-    <link rel="modulepreload" href="/js/main.js">
+    <link rel="stylesheet" href="/css/vortex.css">
+    <link rel="modulepreload" href="/vendor/three@0.170.0/three.module.min.js">
+    <link rel="modulepreload" href="/js/vortex/main.js">
+    <script src="/js/theme-init.js"></script>
     <script src="/js/boot-watchdog.js" defer></script>
     <script type="application/ld+json">
     {
@@ -59,190 +59,95 @@
     </script>
 </head>
 <body>
-    <a class="skip-link" href="#content">Skip to content</a>
-    <canvas id="gl" aria-hidden="true"></canvas>
+    <a class="skip-link" href="/work/">Skip to the plain project list</a>
 
-    <!-- Splash Enter Screen. The h1 is visible before JavaScript and is replaced
-         by the dot-matrix canvas once that initialises. -->
-    <div id="enter" class="enter" role="dialog" aria-modal="true" aria-labelledby="enter-title" aria-describedby="enter-desc">
-        <div class="enter-inner">
-            <p class="enter-meta" data-decode="SECURITY ENGINEER // BENGALURU, INDIA"></p>
-            <h1 id="enter-title" class="enter-title">MOHAMMED YASIN</h1>
-            <canvas id="enter-canvas" class="enter-canvas" aria-hidden="true"></canvas>
-            <p class="enter-meta dim" id="enter-desc" data-decode="KERNEL-LEVEL OFFENSE · CLOUD-NATIVE DEFENSE"></p>
-            <div class="enter-actions">
-                <button id="enter-sound" class="pill pill-primary" type="button" data-magnetic disabled>ENTER WITH SOUND</button>
-                <button id="enter-silent" class="pill" type="button" data-magnetic disabled>ENTER SILENTLY</button>
-            </div>
-            <div class="enter-progress" id="enter-progress">
-                <div class="enter-progress-track"><div class="enter-progress-bar" id="enter-progress-bar"></div></div>
-                <span class="enter-progress-label" id="enter-progress-label">BOOT // INITIALIZING</span>
-            </div>
+    <div class="loader" id="loader" aria-hidden="true">
+        <div class="loader-half loader-top"></div>
+        <div class="loader-half loader-bottom"></div>
+        <div class="loader-core">
+            <pre class="loader-art" id="loader-art" aria-hidden="true"></pre>
         </div>
     </div>
 
-    <!-- Viewport corner brackets -->
-    <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <main class="vx" id="vx">
+        <div class="pin" id="pin">
+            <canvas id="stage" aria-hidden="true"></canvas>
 
-    <!-- Header -->
-    <header class="top">
-        <div class="brand">
-            <a class="logo" href="/" aria-label="Mohammed Yasin — Home">MOHAMMED YASIN</a>
-            <span class="brand-sub">SECURITY ENGINEER // KERNEL → CLOUD</span>
-        </div>
+            <header class="bar">
+                <h1 class="brand"><a href="/" aria-label="Mohammed Yasin, security engineer">Mohammed Yasin</a><span>Security Engineer</span></h1>
+                <nav class="bar-actions" aria-label="Site">
+                    <button type="button" id="btn-index" class="chip" aria-haspopup="dialog">Index</button>
+                    <button type="button" id="btn-contact" class="chip" popovertarget="contact" aria-haspopup="dialog">Contact</button>
+                    <button type="button" id="btn-theme" class="chip chip-icon" aria-label="Switch to light theme" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>
+                    </button>
+                    <button type="button" id="btn-sound" class="chip chip-icon" aria-label="Turn on sound effects" aria-pressed="false">
+                        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor"/><g class="sound-waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M16 8.8a4.5 4.5 0 0 1 0 6.4"/><path d="M18.8 6a8.5 8.5 0 0 1 0 12"/></g><path class="sound-cross" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
+                    </button>
+                </nav>
+            </header>
 
-        <div class="telemetry">
-            <span id="telemetry-time">BLR 14:32</span>
-            <span id="telemetry-stats" class="telemetry-stats">-- FPS · -- PTCL · Q1.00</span>
-        </div>
+            <section class="caption" id="caption" aria-label="Current project">
+                <div class="counter" aria-hidden="true">
+                    <span class="roll" id="roll-tens"><span class="roll-strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span><span class="roll" id="roll-ones"><span class="roll-strip"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>
+                    <span class="counter-total" id="counter-total">/ 09</span>
+                </div>
+                <p class="cap-meta" id="cap-meta"></p>
+                <p class="cap-brand" id="cap-brand"></p>
+                <h2 class="cap-title" id="cap-title"></h2>
+                <button type="button" class="cap-open" id="cap-open">Open case study <span aria-hidden="true">↗</span></button>
+            </section>
 
-        <div class="header-right">
-            <div id="project-counter" class="counter-badge">[ 01 / 07 ]</div>
-            <button id="sound" class="pill" type="button" aria-pressed="false" data-magnetic aria-label="Toggle Sound">
-                <i class="bars" aria-hidden="true"><b></b><b></b><b></b></i><span>AUDIO OFF</span>
-            </button>
-            <button id="info-toggle" class="pill" type="button" aria-label="About Mohammed Yasin" data-magnetic>ABOUT</button>
-            <button id="gui-toggle" class="pill pill-icon" type="button" aria-label="Open Tuning Panel (G)" data-magnetic>G</button>
-        </div>
-    </header>
+            <nav class="meter" id="meter" aria-label="Project progress"><i class="meter-fill" id="meter-fill"></i></nav>
 
-    <!-- Center Stage Overlay: Project Details -->
-    <main id="content" tabindex="-1">
-        <div class="project-info" id="project-info">
-            <div class="project-category" id="project-category">[ 01 // OFFENSE ]</div>
-            <h1 class="project-title" id="project-title">RedHands</h1>
-            <p class="project-subtitle" id="project-subtitle">MCP server exposing offensive-security tooling to AI agents.</p>
-            <div class="project-actions">
-                <button id="btn-view-project" class="pill pill-primary" type="button" data-magnetic>VIEW PROJECT</button>
+            <div class="follow" id="follow" aria-hidden="true">Open case ↗</div>
+            <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
+
+            <dialog id="case" class="case" aria-labelledby="case-title">
+                <div class="case-wrap">
+                    <div class="case-slot" id="case-slot" aria-hidden="true"></div>
+                    <article class="case-panel" id="case-panel">
+                        <button type="button" class="chip case-close" id="case-close">Close <kbd>Esc</kbd></button>
+                        <p class="case-meta" id="case-meta"></p>
+                        <h2 class="case-title" id="case-title"></h2>
+                        <p class="case-tag" id="case-tag"></p>
+                        <p class="case-desc" id="case-desc"></p>
+                        <dl class="case-stats" id="case-stats"></dl>
+                        <ul class="case-tags" id="case-tags" aria-label="Technology"></ul>
+                        <div class="case-links">
+                            <a class="chip chip-solid" id="case-full" href="/work/">Full case study ↗</a>
+                            <a class="chip" id="case-source" href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer">Source ↗</a>
+                        </div>
+                    </article>
+                </div>
+            </dialog>
+
+            <dialog id="index" class="index" aria-labelledby="index-title" closedby="any">
+                <div class="index-wrap">
+                    <header class="index-head">
+                        <h2 id="index-title">Index</h2>
+                        <button type="button" class="chip" id="index-close">Close <kbd>Esc</kbd></button>
+                    </header>
+                    <ol class="index-list" id="index-list"></ol>
+                    <p class="index-foot"><a href="/work/">All work</a> · <a href="/resume/">Résumé</a></p>
+                </div>
+            </dialog>
+
+            <div class="contact" id="contact" popover="auto" role="dialog" aria-label="Contact Mohammed Yasin">
+                <p class="contact-kicker">Say hello</p>
+                <a class="contact-mail" id="contact-mail" href="mailto:yasindce1998@gmail.com">yasindce1998@gmail.com</a>
+                <ul class="contact-links">
+                    <li><a href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer">GitHub ↗</a></li>
+                    <li><a href="https://linkedin.com/in/mohammed-yasin-4660b9206" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a></li>
+                    <li><a href="https://x.com/yasindce1998" target="_blank" rel="noopener noreferrer">X ↗</a></li>
+                    <li><a href="/resume/">Résumé</a></li>
+                </ul>
+                <button type="button" class="chip" popovertarget="contact" popovertargetaction="hide">Close</button>
             </div>
         </div>
     </main>
 
-    <!-- Live region for screen readers: announces the focused project -->
-    <p id="sr-status" class="sr-only" role="status" aria-live="polite"></p>
-
-    <!-- Bottom Navigation Bar -->
-    <footer class="bottom-bar">
-        <div class="filter-tabs" id="filter-tabs">
-            <button type="button" class="tab-btn active" data-filter="ALL">ALL</button>
-            <button type="button" class="tab-btn" data-filter="OFFENSE">OFFENSE</button>
-            <button type="button" class="tab-btn" data-filter="DEFENSE">DEFENSE</button>
-            <button type="button" class="tab-btn" data-filter="RESEARCH">RESEARCH</button>
-        </div>
-
-        <nav class="project-pagination" id="project-pagination" aria-label="Projects Pagination">
-            <!-- Dynamically populated pills -->
-        </nav>
-
-        <div class="contact-links">
-            <a class="contact-link" href="/work/" data-magnetic>WORK</a>
-            <a class="contact-link" href="/resume/" data-magnetic>RÉSUMÉ</a>
-            <a class="contact-link" href="mailto:yasindce1998@gmail.com" data-magnetic>EMAIL</a>
-            <a class="contact-link" href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer" data-magnetic>GITHUB</a>
-            <a class="contact-link" href="https://linkedin.com/in/mohammed-yasin-4660b9206" target="_blank" rel="noopener noreferrer" data-magnetic>LINKEDIN</a>
-            <a class="contact-link" href="https://x.com/yasindce1998" target="_blank" rel="noopener noreferrer" data-magnetic>X</a>
-        </div>
-    </footer>
-
-    <!-- Fullscreen Case Study Modal -->
-    <div id="case-study-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-backdrop" id="modal-backdrop"></div>
-        <div class="modal-container">
-            <div class="modal-header">
-                <div class="modal-meta" id="modal-meta">[ 01 // OFFENSE · 2026 ]</div>
-                <button id="modal-close" class="modal-close-btn" type="button" aria-label="Close Case Study" data-magnetic>[ CLOSE / ESC ]</button>
-            </div>
-
-            <div class="modal-body">
-                <h2 class="modal-title" id="modal-title">RedHands</h2>
-                <p class="modal-tagline" id="modal-tagline">Offensive Security Tooling for AI Agents</p>
-
-                <div class="modal-hero" id="modal-hero">
-                    <canvas class="modal-hero-art" id="modal-hero-art" width="1640" height="360" aria-hidden="true"></canvas>
-                    <div class="modal-hero-glow" id="modal-hero-glow"></div>
-                    <div class="modal-hero-badge" id="modal-hero-badge">OPEN SOURCE</div>
-                </div>
-
-                <div class="modal-grid">
-                    <div class="modal-col main-col">
-                        <h3>PROJECT OVERVIEW</h3>
-                        <p id="modal-desc" class="modal-desc"></p>
-
-                        <h3>REPOSITORY</h3>
-                        <p class="modal-repo"><a id="modal-repo" href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer"></a></p>
-                    </div>
-
-                    <div class="modal-col side-col">
-                        <h3>FOCUS AREA</h3>
-                        <p id="modal-focus" class="modal-focus"></p>
-
-                        <h3>YEAR</h3>
-                        <p id="modal-year" class="modal-year"></p>
-
-                        <h3>STATUS</h3>
-                        <p id="modal-status" class="modal-status"></p>
-
-                        <h3>TECHNOLOGY</h3>
-                        <div id="modal-tags" class="tag-cloud"></div>
-
-                        <div class="modal-action-box">
-                            <a id="modal-launch" href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer" class="pill pill-primary pill-launch" data-magnetic>
-                                VIEW SOURCE ↗
-                            </a>
-                            <a id="modal-fullpage" href="/work/redhands/" class="pill pill-launch" data-magnetic>
-                                READ FULL PAGE ↗
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- About Modal -->
-    <div id="info-modal" class="modal" aria-hidden="true" role="dialog" aria-modal="true" aria-label="About Mohammed Yasin">
-        <div class="modal-backdrop" id="info-backdrop"></div>
-        <div class="modal-container">
-            <div class="modal-header">
-                <div class="modal-meta">[ ABOUT ]</div>
-                <button id="info-close" class="modal-close-btn" type="button" aria-label="Close About" data-magnetic>[ CLOSE ]</button>
-            </div>
-            <div class="modal-body">
-                <h2 class="modal-title">Mohammed Yasin</h2>
-                <p class="modal-tagline">Security Engineer & Digital Architect · Bengaluru</p>
-                <p class="modal-desc" id="info-summary">
-                    I work at the boundary between creation and destruction — kernel-level offense
-                    as a rehearsal for defense, and cloud-native defense built from knowing exactly
-                    how systems fail. Five years engineering production systems across Golang, Rust,
-                    Kubernetes, and eBPF: 11 systems shipped, from kernel observability to enterprise
-                    cloud platforms.
-                </p>
-                <div class="modal-stats" id="info-stats">
-                    <div class="stat"><strong>5+</strong><span>YEARS IN PRODUCTION</span></div>
-                    <div class="stat"><strong>11</strong><span>SYSTEMS SHIPPED</span></div>
-                    <div class="stat"><strong>RING 0 → CLOUD</strong><span>RANGE</span></div>
-                </div>
-
-                <h3 class="modal-sub">EXPERIENCE</h3>
-                <div id="exp-list" class="exp-list"></div>
-
-                <h3 class="modal-sub">SELECTED CLIENT WORK</h3>
-                <div id="client-list" class="client-list"></div>
-
-                <div class="modal-action-box">
-                    <a href="mailto:yasindce1998@gmail.com" class="pill pill-primary pill-launch" data-magnetic>GET IN TOUCH ↗</a>
-                    <a href="/resume/" class="pill pill-launch" data-magnetic>VIEW RÉSUMÉ ↗</a>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Dynamic Text & Skew Cursor -->
-    <div id="cursor" aria-hidden="true">
-        <span id="cursor-label">DRAG</span>
-    </div>
-
-    <div class="fallback">
+    <div class="fallback" id="fallback">
         <div class="fallback-inner">
             <p class="fallback-kicker">[ WEBGL UNAVAILABLE ]</p>
             <h1>Mohammed Yasin</h1>
@@ -260,6 +165,8 @@
         <li><a href="/work/barzakh/"><strong>Barzakh</strong></a> — Firmware Threat Research Platform</li>
         <li><a href="/work/warmor/"><strong>Warmor</strong></a> — eBPF Monitoring with WebAssembly Policies</li>
         <li><a href="/work/staticzero/"><strong>StaticZero</strong></a> — eBPF Telecom Security Framework</li>
+        <li><a href="/work/blocktack/"><strong>BlockTack</strong></a> — Adversary Simulation for Blockchain Systems</li>
+        <li><a href="/work/redagent/"><strong>RedAgent</strong></a> — Autonomous Offensive-Security Agent</li>
     </ul>
 </div>
 <!-- BUILD:FALLBACK-PROJECTS:END -->
@@ -277,7 +184,7 @@
 <noscript>
     <style>
         html, body { overflow: auto !important; height: auto !important; }
-        #enter, .top, #content, .bottom-bar, .frame, #cursor, #gl { display: none !important; }
+        #vx, .vx, .skip-link { display: none !important; }
         .nojs-page { display: block; position: relative; max-width: 760px; margin: 0 auto; padding: 72px 24px 96px; }
     </style>
     <div class="nojs-page">
@@ -295,13 +202,15 @@
         <li><a href="/work/barzakh/"><strong>Barzakh</strong></a> — Firmware Threat Research Platform</li>
         <li><a href="/work/warmor/"><strong>Warmor</strong></a> — eBPF Monitoring with WebAssembly Policies</li>
         <li><a href="/work/staticzero/"><strong>StaticZero</strong></a> — eBPF Telecom Security Framework</li>
+        <li><a href="/work/blocktack/"><strong>BlockTack</strong></a> — Adversary Simulation for Blockchain Systems</li>
+        <li><a href="/work/redagent/"><strong>RedAgent</strong></a> — Autonomous Offensive-Security Agent</li>
     </ul>
 </div>
         <p><a href="/resume/">Résumé</a> · <a href="mailto:yasindce1998@gmail.com">Email</a> · <a href="https://github.com/yasindce1998">GitHub</a> · <a href="https://linkedin.com/in/mohammed-yasin-4660b9206">LinkedIn</a></p>
-        <p class="muted">The interactive WebGL ribbon needs JavaScript. Every project above has a crawlable page.</p>
+        <p class="muted">The interactive WebGL vortex needs JavaScript. Every project above has a crawlable page.</p>
     </div>
 </noscript>
 <!-- BUILD:NOJS:END -->
-    <script type="module" src="/js/main.js"></script>
+    <script type="module" src="/js/vortex/main.js"></script>
 </body>
 </html>

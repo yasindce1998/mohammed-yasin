@@ -49,14 +49,40 @@ test('build emits the crawlable route set', () => {
     }
 });
 
-test('index.html has canonical, OG, and a visible pre-JS title', () => {
+test('index.html has canonical, OG, and a vortex brand heading', () => {
     const html = read('index.html');
     assert.match(html, /<link rel="canonical" href="https:\/\/mohammedyasin\.vercel\.app\/">/);
     assert.match(html, /og:image" content="https:\/\/mohammedyasin\.vercel\.app\/assets\/meta\/og\.png"/);
     assert.match(html, /twitter:card" content="summary_large_image"/);
-    assert.match(html, /<h1 id="enter-title" class="enter-title">MOHAMMED YASIN<\/h1>/);
+    assert.match(html, /<h1 class="brand">[\s\S]*?Mohammed Yasin[\s\S]*?<\/h1>/);
+    assert.match(html, /<meta name="theme-color" content="#0d0809">/);
     assert.match(html, /boot-watchdog\.js/);
     assert.doesNotMatch(html, /__SITE_URL__/);
+});
+
+test('index.html wires the vortex assets and drops the old bundle', () => {
+    const html = read('index.html');
+    assert.match(html, /<link rel="stylesheet" href="\/css\/vortex\.css">/);
+    assert.match(html, /<script type="module" src="\/js\/vortex\/main\.js">/);
+    assert.match(html, /<script src="\/js\/theme-init\.js">/);
+    assert.match(html, /<link rel="modulepreload" href="\/vendor\/three@0\.170\.0\/three\.module\.min\.js">/);
+    assert.match(html, /<link rel="preload" href="\/fonts\/anybody-latin\.woff2"/);
+    assert.ok(fs.existsSync(path.join(PUBLIC, 'fonts/anybody-latin.woff2')), 'missing anybody-latin.woff2');
+    assert.ok(fs.existsSync(path.join(PUBLIC, 'vendor/three@0.170.0/three.module.min.js')), 'missing vendored three.js');
+    assert.doesNotMatch(html, /\/css\/style\.css/);
+    assert.doesNotMatch(html, /\/js\/main\.js/);
+    assert.doesNotMatch(html, /enter-title|id="enter-/);
+    for (const rel of ['css/style.css', 'css/cinematic.css', 'js/main.js', 'js/splash.js']) {
+        assert.ok(!fs.existsSync(path.join(PUBLIC, rel)), `stale file still present: ${rel}`);
+    }
+});
+
+test('index.html exposes the vortex hooks the client script binds to', () => {
+    const html = read('index.html');
+    for (const id of ['vx', 'pin', 'stage', 'btn-index', 'btn-contact', 'btn-theme', 'cap-title', 'cap-open',
+        'roll-tens', 'roll-ones', 'counter-total', 'meter', 'meter-fill', 'sr-status', 'case', 'index', 'index-list', 'contact']) {
+        assert.ok(html.includes(`id="${id}"`), `missing #${id}`);
+    }
 });
 
 test('index.html no-JS and fallback lists are generated from config', () => {
@@ -114,6 +140,8 @@ test('service worker is versioned and precaches generated pages', () => {
     assert.match(sw, /"\/"/);
     assert.match(sw, /"\/work\/"/);
     assert.match(sw, /"\/resume\/"/);
+    assert.ok(sw.includes('"/vendor/three@0.170.0/three.module.min.js"'), 'sw missing three.js');
+    assert.ok(sw.includes('"/js/vortex/main.js"'), 'sw missing vortex main.js');
     for (const project of projects) {
         assert.ok(sw.includes(`"/work/${project.id}/"`), `sw missing ${project.id}`);
     }

@@ -4,7 +4,10 @@ Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankars
 Space Mono
 Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)
 
-Both font families are licensed under the SIL Open Font License, Version 1.1.
+Anybody
+Copyright 2019 The Anybody Project Authors (https://github.com/tyssoXI/anybody)
+
+All three font families are licensed under the SIL Open Font License, Version 1.1.
 This license is copied below, and is also available with a FAQ at:
 http://scripts.sil.org/OFL
 

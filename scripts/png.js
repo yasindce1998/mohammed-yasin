@@ -47,7 +47,7 @@ function encodePNG(width, height, rgba) {
 
 // ---- Raster helpers ----
 const hex = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
-const BG = hex('#050508');
+const BG = hex('#0d0809');
 const CYAN = hex('#00f2fe');
 const RED = hex('#ff2a4d');
 const WHITE = hex('#f5f5f8');
