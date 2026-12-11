@@ -1,7 +1,7 @@
 // Behaviour checks for the vortex hero that the main smoke suite does not cover:
 // hover, drag, snapping, dialog scroll lock, flight timing, count-up and keys.
 //   npm run test:behaviour            (Chromium)
-//   BROWSER=firefox npm run test:behaviour
+//   BROWSER=firefox|webkit npm run test:behaviour
 const path = require('node:path');
 const fs = require('node:fs');
 const os = require('node:os');
@@ -77,10 +77,12 @@ function assert(condition, message) {
 async function main() {
     const config = await loadConfig();
     const count = config.PROJECTS.length;
-    const { chromium, firefox } = loadPlaywright();
-    const firefoxRun = process.env.BROWSER === 'firefox';
-    const engine = firefoxRun ? firefox : chromium;
-    const executablePath = firefoxRun ? undefined : findLocalChromium();
+    const { chromium, firefox, webkit } = loadPlaywright();
+    const name = process.env.BROWSER || 'chromium';
+    const engine = { chromium, firefox, webkit }[name];
+    if (!engine) throw new Error(`unknown BROWSER=${name}`);
+    const bundled = name !== 'chromium';
+    const executablePath = bundled ? undefined : findLocalChromium();
 
     const server = spawn(process.execPath, ['server.js'], {
         cwd: ROOT,
@@ -93,11 +95,11 @@ async function main() {
     let browser;
     try {
         await waitForServer(`${BASE}/`);
-        browser = await engine.launch(firefoxRun ? { headless: true } : {
+        browser = await engine.launch(bundled ? { headless: true } : {
             executablePath,
             args: ['--no-sandbox', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-gpu-sandbox']
         });
-        console.log(`\nBehaviour (${firefoxRun ? 'firefox' : 'chromium'})`);
+        console.log(`\nBehaviour (${name})`);
 
         const open = async (viewport = { width: 1440, height: 900 }) => {
             const context = await browser.newContext({ viewport });

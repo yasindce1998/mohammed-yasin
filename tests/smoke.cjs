@@ -29,6 +29,14 @@ function loadPlaywright() {
     throw new Error('Playwright is not installed. Run `npm install` and `npx playwright install chromium`.');
 }
 
+// BROWSER=firefox | webkit runs the same checks on another engine; default is Chromium.
+function pickEngine() {
+    const { chromium, firefox, webkit } = loadPlaywright();
+    if (process.env.BROWSER === 'firefox') return firefox;
+    if (process.env.BROWSER === 'webkit') return webkit;
+    return chromium;
+}
+
 function loadConfig() {
     const source = fs.readFileSync(path.join(PUBLIC, 'js', 'config.js'), 'utf8');
     const file = path.join(__dirname, '.config.tmp.mjs');
@@ -93,7 +101,7 @@ function assertEqual(actual, expected, message) {
 async function main() {
     const config = await loadConfig();
     const { chromium } = loadPlaywright();
-    const executablePath = process.env.BROWSER === 'firefox' ? undefined : findLocalChromium();
+    const executablePath = process.env.BROWSER && process.env.BROWSER !== 'chromium' ? undefined : findLocalChromium();
     const server = spawn(process.execPath, ['server.js'], {
         cwd: ROOT,
         env: { ...process.env, PORT: String(PORT), HOST, ROOT: PUBLIC },
@@ -135,8 +143,8 @@ async function main() {
             assert(response.headers.get('cache-control').includes('no-cache'), 'html cache policy');
         });
 
-        const engine = process.env.BROWSER === 'firefox' ? loadPlaywright().firefox : chromium;
-        const browser = await engine.launch(engine === chromium ? {
+        const engine = pickEngine();
+        const browser = await engine.launch(!process.env.BROWSER || process.env.BROWSER === 'chromium' ? {
             executablePath,
             args: [
                 '--no-sandbox',
@@ -149,6 +157,9 @@ async function main() {
         const page = await context.newPage();
         const consoleProblems = [];
         page.on('console', (message) => {
+            // WebKit warns that the page is not cross-origin isolated. The app
+            // never uses SharedArrayBuffer, so COEP is deliberately not set.
+            if (/cross-origin isolated/.test(message.text())) return;
             if (message.type() === 'error' || message.type() === 'warning') {
                 consoleProblems.push(`${message.type()}: ${message.text()}`);
             }
