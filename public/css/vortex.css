@@ -170,11 +170,16 @@ button { font: inherit; color: inherit; }
 
 .loader-art {
     margin: 0;
-    font: 400 clamp(11px, 1.9vw, 16px) / 1.12 var(--mono);
+    font: 400 var(--loader-fs, 12px) / 1.12 var(--mono);
+    max-width: 100vw;
+    overflow: hidden;
     white-space: pre;
     color: var(--loader-ink);
     text-shadow: 0 0 10px color-mix(in srgb, var(--loader-ink) 35%, transparent);
 }
+
+.loader.is-quick .loader-half { transition-duration: 0.45s; }
+.loader.is-quick .loader-core { transition-duration: 0.2s; }
 
 .loader.is-open .loader-top { transform: translateY(-101%); }
 .loader.is-open .loader-bottom { transform: translateY(101%); }
