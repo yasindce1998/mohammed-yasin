@@ -349,6 +349,11 @@ async function main() {
             assert(covered, 'loader should block input while counting');
             await opening.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             assertEqual(await opening.evaluate(() => getComputedStyle(document.getElementById('btn-index')).pointerEvents), 'auto', 'chrome clickable after opening');
+            assertEqual(await opening.evaluate(() => sessionStorage.getItem('rw-intro')), '1', 'intro marked as seen');
+            await opening.reload({ waitUntil: 'domcontentloaded' });
+            assert(await opening.evaluate(() => document.getElementById('loader').classList.contains('is-quick')), 'repeat visit uses the short opening');
+            await opening.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await opening.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await opening.close();
         });
 
