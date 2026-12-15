@@ -5,6 +5,7 @@ import { drawCard } from './art.js';
 import { track } from '../analytics.js';
 import { sfx, initSound } from './sound.js';
 import { loader, initLoader } from './loader.js';
+import { initHints } from './hints.js';
 
 const root = document.documentElement;
 const RUNWAY = 0.46;
@@ -92,7 +93,9 @@ async function boot() {
 
     const paintSound = () => {
         els.sound.setAttribute('aria-pressed', String(sfx.enabled));
-        els.sound.setAttribute('aria-label', sfx.enabled ? 'Mute sound effects' : 'Turn on sound effects');
+        const label = sfx.enabled ? 'Mute sound effects' : 'Turn on sound effects';
+        els.sound.setAttribute('aria-label', label);
+        els.sound.title = label;
     };
     paintSound();
     els.sound.addEventListener('click', () => {
@@ -248,6 +251,7 @@ async function boot() {
         els.indexDlg.close();
         goTo(i);
     });
+    initHints({ meter: els.meter, sound: els.sound, cards: CARDS, state });
 
     // ---------- case study flight ----------
     let closing = false;

@@ -901,3 +901,132 @@ dialog::backdrop {
         transition-delay: 0ms !important;
     }
 }
+
+/* ---------- hints: scroll cue, meter tick labels, sound nudge ---------- */
+
+.scroll-hint {
+    position: absolute;
+    top: calc(100% + 18px);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    transform: translateX(-50%);
+    color: var(--dim);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+}
+
+.scroll-hint.on { opacity: 1; }
+
+.scroll-hint span {
+    font: 400 11px var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    writing-mode: vertical-rl;
+}
+
+.scroll-hint i {
+    position: relative;
+    display: block;
+    width: 1px;
+    height: 28px;
+    background: var(--line);
+    overflow: hidden;
+}
+
+.scroll-hint i::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 10px;
+    background: var(--fg);
+    animation: hint-drop 1.8s var(--ease) infinite;
+}
+
+@keyframes hint-drop {
+    from { transform: translateY(-10px); }
+    to { transform: translateY(28px); }
+}
+
+.tick::before {
+    content: attr(data-label);
+    position: absolute;
+    right: calc(100% + 8px);
+    top: 50%;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--fg);
+    font: 400 11px / 1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+
+.tick:focus-visible::before { opacity: 1; transform: translate(0, -50%); }
+
+@media (hover: hover) {
+    .tick:hover::before { opacity: 1; transform: translate(0, -50%); }
+}
+
+#btn-sound.sound-hint { position: relative; }
+
+#btn-sound.sound-hint::before {
+    content: "";
+    position: absolute;
+    inset: -4px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    pointer-events: none;
+    animation: sound-pulse 1.6s var(--ease) infinite;
+}
+
+#btn-sound.sound-hint::after {
+    content: "Sound";
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    padding: 5px 9px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--panel);
+    color: var(--fg);
+    font: 400 11px / 1 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    pointer-events: none;
+}
+
+@keyframes sound-pulse {
+    from { opacity: 0.9; transform: scale(0.92); }
+    to { opacity: 0; transform: scale(1.5); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .scroll-hint i::after { animation: none; transform: translateY(9px); }
+    #btn-sound.sound-hint::before {
+        inset: auto;
+        top: 4px;
+        right: 4px;
+        width: 7px;
+        height: 7px;
+        border: 0;
+        background: var(--accent);
+        animation: none;
+    }
+}
+
+@media (max-height: 480px) {
+    .scroll-hint { display: none; }
+}
