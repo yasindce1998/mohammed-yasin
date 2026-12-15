@@ -39,18 +39,47 @@ async function loadConfig() {
     }
 }
 
+const DEFAULT_ACCENT = { accent: '#ff2a4d', color: '#D81F3F', ink: '#FFF3F4' };
+
+function channel(hex, i) {
+    const v = parseInt(hex.slice(1 + i * 2, 3 + i * 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+}
+
+function luminance(hex) {
+    return 0.2126 * channel(hex, 0) + 0.7152 * channel(hex, 1) + 0.0722 * channel(hex, 2);
+}
+
+function contrast(a, b) {
+    const x = luminance(a);
+    const y = luminance(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+
+// Button label colour: the project's ink when it is legible on the solid
+// colour, otherwise whichever of near-black / white reads better.
+function readableInk(solid, ink) {
+    if (contrast(solid, ink) >= 4.5) return ink;
+    return contrast(solid, '#000000') >= contrast(solid, '#ffffff') ? '#000000' : '#ffffff';
+}
+
+function accentStyle(project) {
+    const a = project || DEFAULT_ACCENT;
+    return `--accent:${a.accent};--solid:${a.color};--accent-ink:${readableInk(a.color, a.ink)}`;
+}
+
 function nav(active = '') {
     const link = (href, label, key) =>
-        `<a href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
-    return `<header class="site-header">
-    <a class="site-brand" href="/" aria-label="Mohammed Yasin — home">
-        <span class="site-mark" aria-hidden="true"></span>
-        <span>MOHAMMED YASIN</span>
-    </a>
-    <nav class="site-nav" aria-label="Primary">
-        ${link('/work/', 'WORK', 'work')}
-        ${link('/resume/', 'RÉSUMÉ', 'resume')}
-        <a href="https://github.com/yasindce1998" target="_blank" rel="noopener noreferrer">GITHUB ↗</a>
+        `<a class="chip" href="${href}"${active === key ? ' aria-current="page"' : ''}>${label}</a>`;
+    return `<header class="bar">
+    <p class="brand"><a href="/" aria-label="Mohammed Yasin — home">Mohammed Yasin</a><span>Security Engineer</span></p>
+    <nav class="bar-actions" aria-label="Primary">
+        ${link('/work/', 'Work', 'work')}
+        ${link('/resume/', 'Résumé', 'resume')}
+        <button type="button" id="btn-theme" class="chip chip-icon" aria-label="Switch to light theme" aria-pressed="false" hidden>
+            <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1"/></g></svg>
+            <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z" fill="currentColor"/></svg>
+        </button>
     </nav>
 </header>`;
 }
@@ -70,7 +99,7 @@ function footer(owner) {
 </footer>`;
 }
 
-function shell({ title, description, canonical, body, ogImage = `${SITE_URL}/assets/meta/og.png`, structuredData = null, active = '', noindex = false }) {
+function shell({ title, description, canonical, body, ogImage = `${SITE_URL}/assets/meta/og.png`, structuredData = null, active = '', noindex = false, project = null }) {
     const jsonLd = structuredData
         ? `\n    <script type="application/ld+json">${JSON.stringify(structuredData)}</script>`
         : '';
@@ -80,7 +109,7 @@ function shell({ title, description, canonical, body, ogImage = `${SITE_URL}/ass
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <meta name="theme-color" content="#0d0809">
-    <meta name="color-scheme" content="dark">
+    <meta name="color-scheme" content="dark light">
     <title>${escapeHtml(title)}</title>
     <meta name="description" content="${escapeAttr(description)}">
     ${noindex ? '<meta name="robots" content="noindex">' : '<meta name="robots" content="index,follow">'}
@@ -103,11 +132,12 @@ function shell({ title, description, canonical, body, ogImage = `${SITE_URL}/ass
     <link rel="manifest" href="/manifest.webmanifest">
     <link rel="icon" href="/assets/meta/icon-192.png" sizes="192x192">
     <link rel="apple-touch-icon" href="/assets/meta/apple-touch-icon.png">
-    <link rel="preload" href="/fonts/space-grotesk.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/static.css">${jsonLd}
+    <link rel="stylesheet" href="/css/static.css">
+    <script src="/js/theme-init.js"></script>${jsonLd}
 </head>
-<body>
+<body style="${accentStyle(project)}">
     <a class="skip-link" href="#main">Skip to content</a>
     ${nav(active)}
     <main id="main" tabindex="-1">
@@ -115,30 +145,46 @@ ${body}
     </main>
     ${footer({ role: 'Security Engineer & Digital Architect', location: 'Bengaluru, India', email: 'yasindce1998@gmail.com', github: 'https://github.com/yasindce1998', linkedin: 'https://linkedin.com/in/mohammed-yasin-4660b9206', twitter: 'https://x.com/yasindce1998' })}
     <script src="/js/static.js" defer></script>
+    <script src="/js/static-theme.js" defer></script>
 </body>
 </html>
 `;
 }
 
+function headlineHtml(project) {
+    return project.headline.split('/').map(part => `<span>${escapeHtml(part.trim())}</span>`).join('');
+}
+
+function statsHtml(project) {
+    return `<dl class="case-stats">
+        ${project.stats.map(st => `<div><dt>${escapeHtml(st.label)}</dt><dd>${escapeHtml(st.value)}</dd></div>`).join('\n        ')}
+    </dl>`;
+}
+
+function tagsHtml(project) {
+    return `<ul class="tag-list" aria-label="Technology">
+        ${project.tags.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
+    </ul>`;
+}
+
 function projectCard(project) {
-    return `<article class="work-card">
+    return `<article class="work-card" style="${accentStyle(project)}">
     <div class="work-card-top">
-        <span class="eyebrow">[ ${escapeHtml(project.num)} // ${escapeHtml(project.category)} ]</span>
+        <span class="eyebrow">${escapeHtml(project.num)} // ${escapeHtml(project.category)}</span>
         <span class="muted">${escapeHtml(project.status)} · ${escapeHtml(project.year)}</span>
     </div>
     <h2><a href="/work/${escapeAttr(project.id)}/">${escapeHtml(project.title)}</a></h2>
+    <p class="work-headline">${headlineHtml(project)}</p>
     <p class="work-tagline">${escapeHtml(project.tagline)}</p>
     <p>${escapeHtml(project.subtitle)}</p>
-    <ul class="tag-list" aria-label="Technology">
-        ${project.tags.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
-    </ul>
-    <a class="text-link" href="/work/${escapeAttr(project.id)}/">Read case study →</a>
+    ${tagsHtml(project)}
+    <a class="chip chip-solid" href="/work/${escapeAttr(project.id)}/">Read case study <span aria-hidden="true">↗</span></a>
 </article>`;
 }
 
 function workIndex({ projects, site, about }) {
     const body = `        <section class="page-intro">
-            <p class="eyebrow">[ SELECTED WORK ]</p>
+            <p class="eyebrow">Selected work</p>
             <h1>Security engineering, from ring 0 to cloud.</h1>
             <p class="lede">${escapeHtml(about.summary)}</p>
         </section>
@@ -146,8 +192,8 @@ function workIndex({ projects, site, about }) {
             ${projects.map(projectCard).join('\n            ')}
         </section>
         <section class="cta-row">
-            <a class="button" href="/resume/">View résumé</a>
-            <a class="button button-quiet" href="/">Open the interactive portfolio</a>
+            <a class="chip chip-solid" href="/resume/">View résumé</a>
+            <a class="chip" href="/">Open the interactive portfolio</a>
         </section>`;
     return shell({
         title: `Selected Work — Mohammed Yasin`,
@@ -175,20 +221,23 @@ function workIndex({ projects, site, about }) {
 
 function projectPage({ project, prev, next, site, owner }) {
     const desc = project.description;
+    const pagerLink = (target, cls, label) =>
+        `<a class="${cls}" style="${accentStyle(target)}" href="/work/${escapeAttr(target.id)}/"><span class="muted">${label}</span><strong>${escapeHtml(target.title)}</strong><span class="pager-tag">${escapeHtml(target.tagline)}</span></a>`;
     const body = `        <nav class="breadcrumb" aria-label="Breadcrumb">
             <a href="/">Home</a> <span aria-hidden="true">/</span>
             <a href="/work/">Work</a> <span aria-hidden="true">/</span>
             <span aria-current="page">${escapeHtml(project.title)}</span>
         </nav>
         <article class="case-study">
-            <header>
-                <p class="eyebrow">[ ${escapeHtml(project.num)} // ${escapeHtml(project.category)} · ${escapeHtml(project.year)} ]</p>
+            <header class="case-head">
+                <p class="eyebrow">${escapeHtml(project.num)} // ${escapeHtml(project.category)} · ${escapeHtml(project.year)} · ${escapeHtml(project.status)}</p>
                 <h1>${escapeHtml(project.title)}</h1>
+                <p class="case-headline">${headlineHtml(project)}</p>
                 <p class="lede">${escapeHtml(project.tagline)}</p>
-                <ul class="tag-list" aria-label="Technology">
-                    ${project.tags.map(t => `<li>${escapeHtml(t)}</li>`).join('')}
-                </ul>
+                ${tagsHtml(project)}
             </header>
+
+            ${statsHtml(project)}
 
             <div class="case-grid">
                 <section>
@@ -205,15 +254,15 @@ function projectPage({ project, prev, next, site, owner }) {
                         <div><dt>Status</dt><dd>${escapeHtml(project.status)}</dd></div>
                         <div><dt>Repository</dt><dd><a href="${escapeAttr(project.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(project.url.replace('https://', ''))}</a></dd></div>
                     </dl>
-                    <a class="button" href="${escapeAttr(project.url)}" target="_blank" rel="noopener noreferrer">View source ↗</a>
+                    <a class="chip chip-solid" href="${escapeAttr(project.url)}" target="_blank" rel="noopener noreferrer">View source <span aria-hidden="true">↗</span></a>
                 </aside>
             </div>
 
             <nav class="project-pager" aria-label="More projects">
-                ${prev ? `<a class="pager-prev" href="/work/${escapeAttr(prev.id)}/"><span class="muted">← Previous</span><strong>${escapeHtml(prev.title)}</strong></a>` : ''}
-                ${next ? `<a class="pager-next" href="/work/${escapeAttr(next.id)}/"><span class="muted">Next →</span><strong>${escapeHtml(next.title)}</strong></a>` : ''}
+                ${prev ? pagerLink(prev, 'pager-prev', '← Previous') : ''}
+                ${next ? pagerLink(next, 'pager-next', 'Next →') : ''}
             </nav>
-            <p class="back-link"><a href="/work/">← All work</a></p>
+            <p class="back-link"><a class="chip" href="/work/">← All work</a></p>
         </article>`;
     return shell({
         title: `${project.title} — Mohammed Yasin`,
@@ -221,6 +270,7 @@ function projectPage({ project, prev, next, site, owner }) {
         canonical: `${site.url}/work/${project.id}/`,
         body,
         active: 'work',
+        project,
         structuredData: {
             '@context': 'https://schema.org',
             '@type': 'SoftwareSourceCode',
@@ -238,7 +288,7 @@ function projectPage({ project, prev, next, site, owner }) {
 
 function resumePage({ owner, about, experience, clients, projects, skills, site }) {
     const body = `        <section class="resume-head">
-            <p class="eyebrow">[ RÉSUMÉ ]</p>
+            <p class="eyebrow">Résumé</p>
             <h1>${escapeHtml(owner.name)}</h1>
             <p class="lede">${escapeHtml(owner.role)} · ${escapeHtml(owner.location)}</p>
             <p class="contact-line">
@@ -250,15 +300,15 @@ function resumePage({ owner, about, experience, clients, projects, skills, site 
                 <span aria-hidden="true"> / </span>
                 <a href="${escapeAttr(owner.leetcode)}" target="_blank" rel="noopener noreferrer">LeetCode</a>
             </p>
-            <p class="no-print"><button class="button" type="button" data-print>Print / Save as PDF</button></p>
+            <p class="no-print"><button class="chip chip-solid" type="button" data-print>Print / Save as PDF</button></p>
         </section>
 
         <section class="resume-section">
             <h2>Summary</h2>
             <p>${escapeHtml(about.summary)}</p>
-            <ul class="stat-row">
-                ${about.stats.map(s => `<li><strong>${escapeHtml(s.value)}</strong><span>${escapeHtml(s.label)}</span></li>`).join('')}
-            </ul>
+            <dl class="case-stats stat-row">
+                ${about.stats.map(s => `<div><dt>${escapeHtml(s.label)}</dt><dd>${escapeHtml(s.value)}</dd></div>`).join('')}
+            </dl>
         </section>
 
         <section class="resume-section">
@@ -310,12 +360,12 @@ function resumePage({ owner, about, experience, clients, projects, skills, site 
 
 function notFoundPage({ owner, site }) {
     const body = `        <section class="page-intro compact">
-            <p class="eyebrow">[ 404 // ROUTE NOT FOUND ]</p>
+            <p class="eyebrow">404 // Route not found</p>
             <h1>That route does not exist.</h1>
             <p class="lede">The link may be old, or the project may have moved. Try the work index or the interactive portfolio.</p>
             <div class="cta-row">
-                <a class="button" href="/work/">Browse work</a>
-                <a class="button button-quiet" href="/">Open portfolio</a>
+                <a class="chip chip-solid" href="/work/">Browse work</a>
+                <a class="chip" href="/">Open portfolio</a>
             </div>
             <p class="muted">Still stuck? <a href="mailto:${escapeAttr(owner.email)}">${escapeHtml(owner.email)}</a></p>
         </section>`;
