@@ -146,6 +146,87 @@ function schematic(ctx, id, stroke, fill, alert) {
             ctx.beginPath(); ctx.moveTo(-26, y); ctx.lineTo(26, y); ctx.stroke();
             ctx.beginPath(); ctx.arc(-2 + i * 4, y, 3, 0, Math.PI * 2); ctx.fillStyle = stroke; ctx.fill();
         }
+    } else if (id === 'blocktack') {
+        const xs = [-100, -50, 0, 50, 100];
+        const arrow = (x1, x2, y) => {
+            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x2 - 5, y - 4); ctx.lineTo(x2, y); ctx.lineTo(x2 - 5, y + 4); ctx.stroke();
+        };
+        xs.forEach((x, i) => {
+            ctx.beginPath(); ctx.rect(x - 16, -52, 32, 28); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(x - 9, -42); ctx.lineTo(x + 9, -42); ctx.moveTo(x - 9, -34); ctx.lineTo(x + 3, -34); ctx.stroke();
+            if (i < xs.length - 1) arrow(x + 18, x + 32, -38);
+        });
+        [-50, 50].forEach((x) => {
+            ctx.beginPath(); ctx.moveTo(x, -90); ctx.lineTo(x, -54); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, -90, 5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.arc(x, -90, 1.8, 0, Math.PI * 2); ctx.fillStyle = stroke; ctx.fill();
+            ctx.fillStyle = fill;
+        });
+        ctx.save();
+        ctx.strokeStyle = alert;
+        ctx.fillStyle = alert;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([6, 5]);
+        ctx.beginPath(); ctx.moveTo(0, -24); ctx.lineTo(0, 30); ctx.lineTo(34, 30); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(66, 30); ctx.lineTo(84, 30); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.lineWidth = 1.6;
+        [50, 100].forEach((x) => {
+            ctx.globalAlpha = 0.14; ctx.beginPath(); ctx.rect(x - 16, 16, 32, 28); ctx.fill(); ctx.globalAlpha = 1;
+            ctx.beginPath(); ctx.rect(x - 16, 16, 32, 28); ctx.stroke();
+        });
+        ctx.beginPath(); ctx.moveTo(44, 24); ctx.lineTo(56, 36); ctx.moveTo(56, 24); ctx.lineTo(44, 36); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(34, 25); ctx.lineTo(34, 35); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-70, 30, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-70, 30, 12, 0, Math.PI * 2); ctx.stroke();
+        ctx.font = `700 11px ${MONO}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('FORK', 75, 62);
+        ctx.restore();
+        label('ORACLE', -100, -90, 10);
+    } else if (id === 'redagent') {
+        ctx.save();
+        ctx.translate(-28, 4);
+        ctx.scale(0.8, 0.8);
+        const arrowHead = (x, y, dir = 1) => {
+            ctx.beginPath(); ctx.moveTo(x - dir * 6, y - 4); ctx.lineTo(x, y); ctx.lineTo(x - dir * 6, y + 4); ctx.stroke();
+        };
+        ctx.beginPath(); ctx.arc(-102, 0, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-102, 0, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(-102, 0, 2.5, 0, Math.PI * 2); ctx.fillStyle = stroke; ctx.fill(); ctx.fillStyle = fill;
+        ctx.beginPath(); ctx.moveTo(-82, 0); ctx.lineTo(-52, 0); ctx.stroke(); arrowHead(-52, 0);
+        ctx.beginPath();
+        ctx.moveTo(-48, -34); ctx.lineTo(-10, -34); ctx.lineTo(-10, 8);
+        ctx.quadraticCurveTo(-10, 30, -29, 42);
+        ctx.quadraticCurveTo(-48, 30, -48, 8);
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-38, -4); ctx.lineTo(-31, 5); ctx.lineTo(-19, -12); ctx.stroke();
+        const rows = [-54, -18, 18, 54];
+        rows.forEach((y, i) => {
+            ctx.beginPath(); ctx.rect(46, y - 12, 72, 24); ctx.fill(); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(54, y - 4); ctx.lineTo(80, y - 4); ctx.moveTo(54, y + 4); ctx.lineTo(70, y + 4); ctx.stroke();
+            if (i < rows.length - 1) {
+                ctx.beginPath();
+                ctx.moveTo(66, y + 12); ctx.lineTo(66, y + 24);
+                ctx.moveTo(98, y + 12); ctx.lineTo(98, y + 24);
+                ctx.stroke();
+            }
+        });
+        [-54, -18, 18].forEach((y) => {
+            ctx.beginPath(); ctx.moveTo(-10, y * 0.2); ctx.lineTo(12, y); ctx.lineTo(42, y); ctx.stroke();
+            arrowHead(42, y);
+        });
+        ctx.save();
+        ctx.strokeStyle = alert;
+        ctx.fillStyle = alert;
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(-10, 12); ctx.lineTo(10, 54); ctx.lineTo(26, 54); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.beginPath(); ctx.moveTo(30, 46); ctx.lineTo(42, 62); ctx.moveTo(42, 46); ctx.lineTo(30, 62); ctx.stroke();
+        ctx.restore();
+        label('GOAL', -102, 34, 10);
+        ctx.restore();
     } else {
         for (let r = 30; r <= 120; r += 30) {
             ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke();
