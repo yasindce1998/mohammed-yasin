@@ -1,7 +1,35 @@
-import { CARDS, COUNT, pad2 } from './data.js';
+import { CARDS, COUNT, OWNER, pad2 } from './data.js';
 import { state, clamp } from './state.js';
 
 const $ = (id) => document.getElementById(id);
+
+const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const hex = (c) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+const lum = (c) => {
+    const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+const ratio = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+};
+const LIGHT_BG = rgb('#f5f3f2');
+const readable = (color, min = 5) => {
+    let c = rgb(color);
+    for (let i = 0; i < 40 && ratio(c, LIGHT_BG) < min; i++) c = c.map((v) => v * 0.94);
+    return hex(c);
+};
+const DARK_BG = rgb('#0d0809');
+const readableOnDark = (color, min = 5) => {
+    let c = rgb(color);
+    for (let i = 0; i < 40 && ratio(c, DARK_BG) < min; i++) c = c.map((v) => v + (255 - v) * 0.08);
+    return hex(c);
+};
+const inkOn = (solid, ink) => {
+    const bg = rgb(solid);
+    if (ratio(rgb(ink), bg) >= 4.5) return ink;
+    return ratio([0, 0, 0], bg) >= ratio([255, 255, 255], bg) ? '#000000' : '#ffffff';
+};
 
 export const els = {
     root: document.documentElement,
@@ -12,6 +40,7 @@ export const els = {
     tens: $('roll-tens').firstElementChild,
     ones: $('roll-ones').firstElementChild,
     total: $('counter-total'),
+    tagline: $('tagline'),
     meta: $('cap-meta'),
     brand: $('cap-brand'),
     title: $('cap-title'),
@@ -28,6 +57,10 @@ export const els = {
     indexDlg: $('index'),
     indexList: $('index-list')
 };
+
+export function setTagline() {
+    els.tagline.textContent = OWNER.tagline;
+}
 
 export function buildMeter(onPick) {
     els.vx.style.setProperty('--n', COUNT);
@@ -69,19 +102,12 @@ export function buildIndex(onPick) {
     });
 }
 
-function line(text) {
-    const span = document.createElement('span');
-    span.style.display = 'block';
-    span.textContent = text;
-    return span;
-}
-
 export function setCaption(index, animate) {
     const card = CARDS[index];
     const n = index + 1;
     els.tens.style.setProperty('--d', Math.floor(n / 10));
     els.ones.style.setProperty('--d', n % 10);
-    els.meta.replaceChildren(line(`${card.category} · ${card.focus} · ${card.year}`), line(card.tags.slice(0, 4).join(' / ')));
+    els.meta.textContent = `${card.category} · ${card.focus} · ${card.year}`;
     els.brand.textContent = card.title;
     els.title.replaceChildren(...card.lines.map((t) => {
         const span = document.createElement('span');
@@ -92,9 +118,9 @@ export function setCaption(index, animate) {
     els.status.textContent = `${n} of ${COUNT}: ${card.title}. ${card.tagline}`;
 
     const root = els.root.style;
-    root.setProperty('--accent', state.theme === 'light' ? card.color : card.accent);
+    root.setProperty('--accent', state.theme === 'light' ? readable(card.color) : readableOnDark(card.accent));
     root.setProperty('--solid', card.color);
-    root.setProperty('--accent-ink', card.ink);
+    root.setProperty('--accent-ink', inkOn(card.color, card.ink));
     root.setProperty('--card-accent', card.accent);
     root.setProperty('--card-color', card.color);
 

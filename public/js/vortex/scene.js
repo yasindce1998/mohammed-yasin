@@ -12,6 +12,23 @@ const THEMES = {
     light: { bg: new THREE.Color('#f5f3f2'), light: 1 }
 };
 
+// Adaptive resolution. Frame intervals are smoothed; sustained slowness steps the
+// pixel ratio down a ladder, sustained headroom steps it back up (with a probation
+// window so a level that failed once is never retried).
+const PERF = {
+    warmupFrames: 30,
+    slowMs: 24,
+    slowHold: 1,
+    fastHold: 4,
+    minGapMs: 2000,
+    probationMs: 8000,
+    ema: 0.1,
+    maxGapMs: 2500,
+    capMs: 120,
+    ladder: [1.5, 1, 0.8, 0.6],
+    settle: { resize: 600, theme: 600, fly: 1100, step: 800, visible: 600 }
+};
+
 export function createScene(canvas, cards) {
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.setClearColor(0x0d0809, 1);
@@ -92,6 +109,99 @@ export function createScene(canvas, cards) {
     const slot = { x: 0, y: 0, w: 1, h: 1, valid: false };
     const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
 
+    const perf = {
+        auto: true, manual: 0, level: 0, floorLevel: 0, ladder: [1],
+        area: 0, last: 0, frames: 0, avg: 0, n: 0, floor: Infinity,
+        slowT: 0, fastT: 0, skipUntil: 0, changed: 0, probationUntil: 0
+    };
+    const override = parseFloat(new URLSearchParams(location.search).get('quality'));
+    if (Number.isFinite(override) && override > 0) {
+        perf.auto = false;
+        perf.manual = clamp(override, 0.25, 3);
+    }
+
+    function buildLadder() {
+        const base = Math.min(window.devicePixelRatio || 1, 2);
+        perf.ladder = [base, ...PERF.ladder.filter((v) => v < base - 0.05)];
+        if (perf.level > perf.ladder.length - 1) perf.level = perf.ladder.length - 1;
+        if (perf.floorLevel > perf.level) perf.floorLevel = 0;
+    }
+
+    function ratio() {
+        return perf.auto ? perf.ladder[perf.level] : perf.manual;
+    }
+
+    function holdPerf(ms) {
+        perf.skipUntil = Math.max(perf.skipUntil, performance.now() + ms);
+    }
+
+    function applyRatio() {
+        view.dpr = ratio();
+        renderer.setPixelRatio(view.dpr);
+    }
+
+    function stepQuality(next, now) {
+        if (next > perf.level) {
+            // Dropping straight after a step up means the higher level does not fit: stop retrying it.
+            if (now < perf.probationUntil) perf.floorLevel = next;
+            perf.probationUntil = 0;
+        } else {
+            perf.probationUntil = now + PERF.probationMs;
+        }
+        perf.level = next;
+        perf.changed = now;
+        applyRatio();
+        holdPerf(PERF.settle.step);
+    }
+
+    function perfTick() {
+        const now = performance.now();
+        const gap = now - perf.last;
+        perf.last = now;
+        if (document.hidden) { holdPerf(PERF.settle.visible); return; }
+        perf.frames++;
+        if (!perf.auto) return;
+        if (gap <= 0 || gap > PERF.maxGapMs) { holdPerf(PERF.settle.visible); return; }
+        if (perf.frames <= PERF.warmupFrames) return;
+        if (now < perf.skipUntil) {
+            perf.avg = 0; perf.n = 0; perf.slowT = 0; perf.fastT = 0;
+            return;
+        }
+        const sample = Math.min(gap, PERF.capMs);
+        perf.avg = perf.avg ? perf.avg + (sample - perf.avg) * PERF.ema : sample;
+        if (++perf.n < 10) return;
+        perf.floor = Math.min(perf.floor, perf.avg);
+        const g = sample / 1000;
+        // A vsync-locked loop never reports less than the refresh interval, so
+        // "headroom" is measured relative to the fastest interval seen.
+        const upMs = Math.min(20, Math.max(14, perf.floor * 1.15));
+        if (perf.avg > PERF.slowMs) { perf.slowT += g; perf.fastT = 0; }
+        else { perf.slowT = 0; perf.fastT = perf.avg < upMs ? perf.fastT + g : 0; }
+        const since = now - perf.changed;
+        if (perf.slowT >= PERF.slowHold && since >= PERF.minGapMs && perf.level < perf.ladder.length - 1) {
+            stepQuality(perf.level + 1, now);
+        } else if (perf.fastT >= PERF.fastHold && since >= PERF.minGapMs && perf.level > perf.floorLevel) {
+            stepQuality(perf.level - 1, now);
+        }
+    }
+
+    function setQuality(value) {
+        const r = value === 'auto' || value == null ? 0 : parseFloat(value);
+        if (Number.isFinite(r) && r > 0) {
+            perf.auto = false;
+            perf.manual = clamp(r, 0.25, 3);
+        } else {
+            perf.auto = true;
+            perf.frames = 0; perf.avg = 0; perf.n = 0; perf.slowT = 0; perf.fastT = 0;
+        }
+        applyRatio();
+        holdPerf(PERF.settle.step);
+        return ratio();
+    }
+
+    buildLadder();
+    perf.last = performance.now();
+
     let progress = 0;
     let velocity = 0;
     let caseMix = 0;
@@ -104,7 +214,12 @@ export function createScene(canvas, cards) {
     function resize(width, height) {
         view.w = Math.max(1, width);
         view.h = Math.max(1, height);
-        view.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        // A substantially different canvas size gets a fresh chance at higher levels.
+        const area = view.w * view.h;
+        if (Math.abs(area - perf.area) > perf.area * 0.3) { perf.floorLevel = 0; perf.area = area; }
+        buildLadder();
+        holdPerf(PERF.settle.resize);
+        view.dpr = ratio();
         view.tall = view.w / view.h < 0.85;
         renderer.setPixelRatio(view.dpr);
         renderer.setSize(view.w, view.h, false);
@@ -162,6 +277,7 @@ export function createScene(canvas, cards) {
     const tPos = new THREE.Vector3();
 
     function update(dt) {
+        perfTick();
         time += dt;
         const rate = state.reduced ? 1000 : 6.5;
         const prev = progress;
@@ -270,12 +386,16 @@ export function createScene(canvas, cards) {
         setHover(i) { hoverIndex = i; },
         setPointer(nx, ny) { pointer.tx = nx; pointer.ty = ny; },
         setAccent(hex) { accentTarget.set(hex); },
-        setTheme(name) { themeName = name; },
+        setTheme(name) {
+            if (name !== themeName) holdPerf(PERF.settle.theme);
+            themeName = name;
+        },
         setSlot(rect) {
             slot.x = rect.left; slot.y = rect.top; slot.w = rect.width; slot.h = rect.height; slot.valid = rect.width > 4;
         },
         fly(index, open) {
             const it = items[index];
+            holdPerf(PERF.settle.fly);
             it.flightRate = 1 / ((open ? OPEN_MS : CLOSE_MS) / 1000);
             if (state.reduced) it.flightRate = 1000;
             it.flightTarget = open ? 1 : 0;
@@ -284,6 +404,9 @@ export function createScene(canvas, cards) {
             const it = items[index];
             return it.flight === it.flightTarget;
         },
+        setQuality,
+        get quality() { return ratio(); },
+        get perf() { return { auto: perf.auto, level: perf.level, ladder: perf.ladder.slice(), avgMs: perf.avg, floorMs: perf.floor, frames: perf.frames }; },
         get progress() { return progress; },
         get view() { return view; },
         art: items.map((it) => it.art),

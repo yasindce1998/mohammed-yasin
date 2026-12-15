@@ -349,6 +349,11 @@ async function main() {
             assert(covered, 'loader should block input while counting');
             await opening.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             assertEqual(await opening.evaluate(() => getComputedStyle(document.getElementById('btn-index')).pointerEvents), 'auto', 'chrome clickable after opening');
+            assertEqual(await opening.evaluate(() => sessionStorage.getItem('rw-intro')), '1', 'intro marked as seen');
+            await opening.reload({ waitUntil: 'domcontentloaded' });
+            assert(await opening.evaluate(() => document.getElementById('loader').classList.contains('is-quick')), 'repeat visit uses the short opening');
+            await opening.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await opening.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
             await opening.close();
         });
 
@@ -367,6 +372,54 @@ async function main() {
             await sound.close();
         });
 
+        await check('scroll cue appears, is inert, and dismisses on wheel for the session', async () => {
+            const fresh = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+            const hint = await fresh.newPage();
+            await hint.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+            await hint.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await hint.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            await hint.waitForSelector('.scroll-hint.on', { timeout: 10000 });
+            assertEqual(await hint.locator('.scroll-hint').getAttribute('aria-hidden'), 'true', 'cue is decorative');
+            assertEqual(await hint.evaluate(() => getComputedStyle(document.querySelector('.scroll-hint')).pointerEvents), 'none', 'cue ignores pointer');
+            await hint.mouse.move(640, 400);
+            await hint.mouse.wheel(0, 200);
+            await hint.waitForFunction(() => !document.querySelector('.scroll-hint'), null, { timeout: 5000 });
+            assertEqual(await hint.evaluate(() => sessionStorage.getItem('rw-scroll-hint')), '1', 'dismissal remembered');
+            await hint.reload({ waitUntil: 'domcontentloaded' });
+            await hint.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await hint.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            await hint.waitForTimeout(1500);
+            assertEqual(await hint.locator('.scroll-hint').count(), 0, 'cue stays gone this session');
+            await fresh.close();
+        });
+
+        await check('meter ticks reveal a label on hover and the sound toggle gets a one-time hint', async () => {
+            const fresh = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+            const tip = await fresh.newPage();
+            await tip.goto(`${BASE}/`, { waitUntil: 'domcontentloaded' });
+            await tip.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await tip.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            const label = (i) => tip.evaluate((n) => {
+                const t = document.querySelectorAll('#meter .tick')[n];
+                return { text: t.dataset.label, opacity: getComputedStyle(t, '::before').opacity, aria: t.getAttribute('aria-label') };
+            }, i);
+            const before = await label(2);
+            assertEqual(before.text, `03 ${config.PROJECTS[2].title}`, 'tick label text');
+            assert(before.aria.startsWith('Go to '), 'aria-label preserved');
+            assertEqual(before.opacity, '0', 'label hidden at rest');
+            await tip.locator('#meter .tick').nth(2).hover();
+            await tip.waitForFunction(() => getComputedStyle(document.querySelectorAll('#meter .tick')[2], '::before').opacity === '1', null, { polling: 100, timeout: 30000 });
+            assertEqual(await tip.getAttribute('#btn-sound', 'title'), 'Turn on sound effects', 'sound title');
+            assert(await tip.evaluate(() => document.getElementById('btn-sound').classList.contains('sound-hint')), 'first-visit sound hint');
+            await tip.locator('#btn-sound').hover();
+            assert(!(await tip.evaluate(() => document.getElementById('btn-sound').classList.contains('sound-hint'))), 'hint stops on hover');
+            await tip.reload({ waitUntil: 'domcontentloaded' });
+            await tip.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await tip.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            assert(!(await tip.evaluate(() => document.getElementById('btn-sound').classList.contains('sound-hint'))), 'hint not repeated');
+            await fresh.close();
+        });
+
         await check('reduced motion still boots and shows the caption', async () => {
             const reduced = await context.newPage();
             await reduced.emulateMedia({ reducedMotion: 'reduce' });
@@ -379,6 +432,24 @@ async function main() {
             await reduced.keyboard.press('ArrowRight');
             await reduced.waitForFunction(() => window.__vortex.state.active === 1, null, waitOpts);
             await reduced.close();
+        });
+
+        await check('?quality override pins the render scale without resizing the canvas', async () => {
+            const pinned = await context.newPage();
+            await pinned.goto(`${BASE}/?quality=0.75`, { waitUntil: 'domcontentloaded' });
+            await pinned.waitForFunction(() => window.__portfolioBoot === 'ready', null, { timeout: 60000 });
+            await pinned.waitForFunction(() => document.getElementById('loader').hidden, null, { timeout: 15000 });
+            await pinned.waitForTimeout(3000);
+            const read = () => pinned.evaluate(() => {
+                const canvas = document.getElementById('stage');
+                return { quality: window.__vortex.scene.quality, ratio: canvas.width / canvas.clientWidth, css: canvas.clientWidth };
+            });
+            const first = await read();
+            assertEqual(first.quality, 0.75, 'pinned quality');
+            assert(Math.abs(first.ratio - 0.75) < 0.02, `canvas backing ratio ${first.ratio.toFixed(3)} is not 0.75`);
+            await pinned.waitForTimeout(3000);
+            assertEqual((await read()).quality, 0.75, 'quality after adaptation window');
+            await pinned.close();
         });
 
         await check('without WebGL the page falls back to linked project cards', async () => {
