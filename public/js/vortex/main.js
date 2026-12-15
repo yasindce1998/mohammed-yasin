@@ -1,6 +1,6 @@
 import { CARDS, COUNT, OWNER } from './data.js';
 import { state, clamp, reducedQuery } from './state.js';
-import { els, buildMeter, buildIndex, setCaption, setMeterFill, fillCase, countUp } from './ui.js';
+import { els, buildMeter, setTagline, buildIndex, setCaption, setMeterFill, fillCase, countUp } from './ui.js';
 import { drawCard } from './art.js';
 import { track } from '../analytics.js';
 import { sfx, initSound } from './sound.js';
@@ -242,6 +242,7 @@ async function boot() {
         goTo(next);
     });
 
+    setTagline();
     buildMeter((i) => goTo(i));
     buildIndex((i) => {
         els.indexDlg.close();

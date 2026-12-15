@@ -11,6 +11,7 @@ export const SITE = {
 export const OWNER = {
     name: 'Mohammed Yasin',
     role: 'Security Engineer & Digital Architect',
+    tagline: 'Kernel-level offense. Cloud-native defense.',
     location: 'Bengaluru, India',
     timezone: 'Asia/Kolkata',
     coords: '12.9716° N // 77.5946° E',

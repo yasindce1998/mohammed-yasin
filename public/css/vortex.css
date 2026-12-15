@@ -218,6 +218,24 @@ button { font: inherit; color: inherit; }
     color: var(--dim);
 }
 
+.tagline {
+    position: absolute;
+    top: calc(var(--pad) * 0.7 + 22px + env(safe-area-inset-top));
+    left: 50%;
+    z-index: 3;
+    margin: 0;
+    transform: translateX(-50%);
+    font: 400 12px var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--dim);
+    pointer-events: none;
+    transition: opacity 0.45s var(--ease);
+}
+
+:root.case-open .tagline { opacity: 0; }
+
 .bar-actions { display: flex; align-items: center; gap: 8px; }
 
 .chip {
@@ -323,23 +341,29 @@ kbd {
     color: var(--dim);
 }
 
-.cap-meta {
-    margin: 4px 0 0;
-    font: 700 clamp(10px, 0.9vw, 13px) var(--mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--accent);
+.cap-kicker {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 14px;
+    margin-top: 6px;
 }
-
-:root[data-theme="light"] .cap-meta { color: color-mix(in srgb, var(--accent) 80%, #000); }
 
 .cap-brand {
     margin: 0;
-    font-size: clamp(14px, 1.3vw, 20px);
+    font-size: clamp(13px, 1.1vw, 17px);
     font-weight: 700;
     font-stretch: 120%;
     letter-spacing: 0.04em;
     text-transform: uppercase;
+}
+
+.cap-meta {
+    margin: 0;
+    font: 400 clamp(10px, 0.85vw, 12px) var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--dim);
 }
 
 .cap-title {
@@ -373,8 +397,8 @@ kbd {
 
 .cap-open:hover { background: var(--fg); color: var(--bg); }
 
-.caption.swap .cap-meta,
 .caption.swap .cap-brand,
+.caption.swap .cap-meta,
 .caption.swap .cap-title span {
     animation: cap-in 0.7s var(--ease) both;
 }
@@ -819,6 +843,20 @@ dialog::backdrop {
 .fb-row canvas { display: block; width: 100%; height: auto; }
 
 /* ---------- mobile ---------- */
+
+@media (max-width: 960px) {
+    .tagline {
+        top: calc(var(--pad) * 0.7 + 62px + env(safe-area-inset-top));
+        left: calc(var(--pad) + env(safe-area-inset-left));
+        max-width: calc(100% - 2 * var(--pad) - 40px);
+        transform: none;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        line-height: 1.5;
+        white-space: normal;
+    }
+}
+
 
 @media (max-width: 760px) {
     .brand span { font-size: 9px; letter-spacing: 0.1em; }
