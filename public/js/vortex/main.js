@@ -112,8 +112,13 @@ async function boot() {
     let programmatic = false;
     let programmaticTimer = 0;
 
+    let destination = -1;
+    let destinationUntil = 0;
+
     function goTo(i, instant) {
         const index = clamp(i, 0, COUNT - 1);
+        destination = index;
+        destinationUntil = performance.now() + 4000;
         programmatic = true;
         clearTimeout(programmaticTimer);
         window.scrollTo({ top: els.vx.offsetTop + index * unit(), behavior: instant || state.reduced ? 'auto' : 'smooth' });
@@ -123,8 +128,11 @@ async function boot() {
     function snap() {
         if (state.dragging || state.touching || state.caseOpen || state.indexOpen) return;
         const p = readProgress();
-        const target = Math.round(p);
+        // A stalled frame must not turn a long smooth scroll into a snap to the card it is passing.
+        const heading = destination >= 0 && performance.now() < destinationUntil;
+        const target = heading ? destination : Math.round(p);
         if (Math.abs(p - target) > 0.004) goTo(target);
+        else destination = -1;
     }
 
     function onScroll() {
@@ -141,8 +149,9 @@ async function boot() {
         event.preventDefault();
     };
     window.addEventListener('wheel', blocked, { passive: false });
+    window.addEventListener('wheel', () => { destination = -1; }, { passive: true });
     window.addEventListener('touchmove', blocked, { passive: false });
-    window.addEventListener('touchstart', () => { state.touching = true; }, { passive: true });
+    window.addEventListener('touchstart', () => { state.touching = true; destination = -1; }, { passive: true });
     const touchEnd = () => { state.touching = false; clearTimeout(snapTimer); snapTimer = setTimeout(snap, SNAP_MS); };
     window.addEventListener('touchend', touchEnd, { passive: true });
     window.addEventListener('touchcancel', touchEnd, { passive: true });
@@ -185,6 +194,7 @@ async function boot() {
 
     stage.addEventListener('pointerdown', (event) => {
         if (event.pointerType !== 'mouse' || event.button !== 0) return;
+        destination = -1;
         drag = { x: event.clientX, y: event.clientY, scroll: window.scrollY };
         moved = false;
         stage.setPointerCapture(event.pointerId);
